@@ -11,13 +11,13 @@ export function claudeDir(): string {
   return process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
 }
 
-// When launch.json sets WAITLIGHT_SESSIONS_DIR we're in "fake sessions" mode:
+// When launch.json sets AGENTTOP_SESSIONS_DIR we're in "fake sessions" mode:
 // read that folder only and ignore real Claude sessions.
-const FAKE_DIR = process.env.WAITLIGHT_SESSIONS_DIR;
+const FAKE_DIR = process.env.AGENTTOP_SESSIONS_DIR;
 
 // Where our hook script writes status files.
 export function sessionsDir(): string {
-  return FAKE_DIR || path.join(claudeDir(), 'waitlight', 'sessions');
+  return FAKE_DIR || path.join(claudeDir(), 'agenttop', 'sessions');
 }
 
 const POLL_MS = 1000;
@@ -26,7 +26,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // Once a second, combines two sources and tells the UI when anything changed:
 //  1. Claude's own list of open chats (~/.claude/sessions): which sessions
 //     exist right now, their tab titles and start times.
-//  2. Our hook files (~/.claude/waitlight/sessions): state, prompts, times.
+//  2. Our hook files (~/.claude/agenttop/sessions): state, prompts, times.
 // Polling is boring but works the same on every OS.
 export class SessionStore implements vscode.Disposable {
   private sessions: Session[] = [];
@@ -42,7 +42,7 @@ export class SessionStore implements vscode.Disposable {
     this.timer = setInterval(() => this.refresh(), POLL_MS);
     // Re-filter straight away when settings or the open folders change.
     this.listeners = [
-      vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration('waitlight') && this.refresh(true)),
+      vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration('agenttop') && this.refresh(true)),
       vscode.workspace.onDidChangeWorkspaceFolders(() => this.refresh(true)),
     ];
   }
@@ -53,7 +53,7 @@ export class SessionStore implements vscode.Disposable {
 
   // force = tell the UI to redraw even if the files didn't change.
   refresh(force = false): void {
-    const config = vscode.workspace.getConfiguration('waitlight');
+    const config = vscode.workspace.getConfiguration('agenttop');
     const idleMs = config.get<number>('idleAfterMinutes', 30) * 60_000;
     const onlyThisFolder = config.get<string>('show', 'all') === 'thisFolder';
     const now = Date.now();

@@ -1,7 +1,7 @@
 {
-  "name": "waitlight",
-  "displayName": "Waitlight for Claude Code",
-  "description": "See at a glance which Claude Code sessions are running, done, or waiting for you, and what you asked in each. Unofficial, fully local.",
+  "name": "agenttop",
+  "displayName": "agenttop \u2014 Claude Code sessions at a glance",
+  "description": "Like top, for your AI agent sessions: see which Claude Code chats are running, done, or waiting for you, and what you asked in each. Fully local. Unofficial.",
   "version": "0.1.0",
   "publisher": "monis01",
   "license": "MIT",
@@ -21,178 +21,178 @@
     "views": {
       "explorer": [
         {
-          "id": "waitlight.sessions",
+          "id": "agenttop.sessions",
           "name": "Claude Sessions"
         }
       ]
     },
     "viewsWelcome": [
       {
-        "view": "waitlight.sessions",
-        "when": "!waitlight.trackingOn",
-        "contents": "Waitlight needs a one-time setup to see when Claude Code sessions are running, need you, or are done.\n[Set Up Session Tracking](command:waitlight.setUpTracking)\nIt adds a few entries to ~/.claude/settings.json (backed up first) and can be removed any time."
+        "view": "agenttop.sessions",
+        "when": "!agenttop.trackingOn",
+        "contents": "agenttop needs a one-time setup to see when Claude Code sessions are running, need you, or are done.\n[Set Up Session Tracking](command:agenttop.setUpTracking)\nIt adds a few entries to ~/.claude/settings.json (backed up first) and can be removed any time."
       },
       {
-        "view": "waitlight.sessions",
-        "when": "waitlight.trackingOn",
+        "view": "agenttop.sessions",
+        "when": "agenttop.trackingOn",
         "contents": "No Claude Code sessions to show yet.\nStart a chat in Claude Code and it will appear here."
       }
     ],
     "commands": [
       {
-        "command": "waitlight.openSession",
+        "command": "agenttop.openSession",
         "title": "Open Chat",
-        "category": "Waitlight",
+        "category": "agenttop",
         "icon": "$(link-external)"
       },
       {
-        "command": "waitlight.refresh",
+        "command": "agenttop.refresh",
         "title": "Refresh",
-        "category": "Waitlight",
+        "category": "agenttop",
         "icon": "$(refresh)"
       },
       {
-        "command": "waitlight.showThisFolder",
+        "command": "agenttop.showThisFolder",
         "title": "Show Only This Folder's Sessions",
-        "category": "Waitlight",
+        "category": "agenttop",
         "icon": "$(filter)"
       },
       {
-        "command": "waitlight.showAllFolders",
+        "command": "agenttop.showAllFolders",
         "title": "Show Sessions From All Folders",
-        "category": "Waitlight",
+        "category": "agenttop",
         "icon": "$(filter-filled)"
       },
       {
-        "command": "waitlight.openSettings",
+        "command": "agenttop.openSettings",
         "title": "Settings",
-        "category": "Waitlight",
+        "category": "agenttop",
         "icon": "$(gear)"
       },
       {
-        "command": "waitlight.setUpTracking",
+        "command": "agenttop.setUpTracking",
         "title": "Set Up Session Tracking",
-        "category": "Waitlight",
+        "category": "agenttop",
         "icon": "$(plug)"
       },
       {
-        "command": "waitlight.removeTracking",
+        "command": "agenttop.removeTracking",
         "title": "Remove Session Tracking",
-        "category": "Waitlight",
+        "category": "agenttop",
         "icon": "$(debug-disconnect)"
       },
       {
-        "command": "waitlight.nextNeedsYou",
+        "command": "agenttop.nextNeedsYou",
         "title": "Go to Next Session That Needs You",
-        "category": "Waitlight",
+        "category": "agenttop",
         "icon": "$(bell)"
       },
       {
-        "command": "waitlight.copyPrompt",
+        "command": "agenttop.copyPrompt",
         "title": "Copy Prompt",
-        "category": "Waitlight",
+        "category": "agenttop",
         "icon": "$(copy)"
       },
       {
-        "command": "waitlight.checkSetup",
+        "command": "agenttop.checkSetup",
         "title": "Check Setup",
-        "category": "Waitlight",
+        "category": "agenttop",
         "icon": "$(checklist)"
       },
       {
-        "command": "waitlight.copySessionId",
+        "command": "agenttop.copySessionId",
         "title": "Copy Session ID",
-        "category": "Waitlight",
+        "category": "agenttop",
         "icon": "$(copy)"
       }
     ],
     "menus": {
       "view/title": [
         {
-          "command": "waitlight.refresh",
-          "when": "view == waitlight.sessions",
+          "command": "agenttop.refresh",
+          "when": "view == agenttop.sessions",
           "group": "navigation@1"
         },
         {
-          "command": "waitlight.showThisFolder",
-          "when": "view == waitlight.sessions && config.waitlight.show != thisFolder",
+          "command": "agenttop.showThisFolder",
+          "when": "view == agenttop.sessions && config.agenttop.show != thisFolder",
           "group": "navigation@2"
         },
         {
-          "command": "waitlight.showAllFolders",
-          "when": "view == waitlight.sessions && config.waitlight.show == thisFolder",
+          "command": "agenttop.showAllFolders",
+          "when": "view == agenttop.sessions && config.agenttop.show == thisFolder",
           "group": "navigation@2"
         },
         {
-          "command": "waitlight.openSettings",
-          "when": "view == waitlight.sessions",
+          "command": "agenttop.openSettings",
+          "when": "view == agenttop.sessions",
           "group": "more@1"
         },
         {
-          "command": "waitlight.setUpTracking",
-          "when": "view == waitlight.sessions && !waitlight.trackingOn",
+          "command": "agenttop.setUpTracking",
+          "when": "view == agenttop.sessions && !agenttop.trackingOn",
           "group": "more@2"
         },
         {
-          "command": "waitlight.removeTracking",
-          "when": "view == waitlight.sessions && waitlight.trackingOn",
+          "command": "agenttop.removeTracking",
+          "when": "view == agenttop.sessions && agenttop.trackingOn",
           "group": "more@2"
         },
         {
-          "command": "waitlight.checkSetup",
-          "when": "view == waitlight.sessions",
+          "command": "agenttop.checkSetup",
+          "when": "view == agenttop.sessions",
           "group": "more@3"
         }
       ],
       "view/item/context": [
         {
-          "command": "waitlight.openSession",
-          "when": "view == waitlight.sessions && viewItem == session",
+          "command": "agenttop.openSession",
+          "when": "view == agenttop.sessions && viewItem == session",
           "group": "inline"
         },
         {
-          "command": "waitlight.openSession",
-          "when": "view == waitlight.sessions && viewItem == session",
+          "command": "agenttop.openSession",
+          "when": "view == agenttop.sessions && viewItem == session",
           "group": "navigation"
         },
         {
-          "command": "waitlight.copyPrompt",
-          "when": "view == waitlight.sessions && viewItem == prompt",
+          "command": "agenttop.copyPrompt",
+          "when": "view == agenttop.sessions && viewItem == prompt",
           "group": "navigation"
         }
       ],
       "commandPalette": [
         {
-          "command": "waitlight.openSession",
+          "command": "agenttop.openSession",
           "when": "false"
         },
         {
-          "command": "waitlight.copyPrompt",
+          "command": "agenttop.copyPrompt",
           "when": "false"
         },
         {
-          "command": "waitlight.copySessionId",
+          "command": "agenttop.copySessionId",
           "when": "false"
         }
       ]
     },
     "keybindings": [
       {
-        "command": "waitlight.nextNeedsYou",
+        "command": "agenttop.nextNeedsYou",
         "key": "ctrl+alt+w",
         "mac": "cmd+alt+w"
       }
     ],
     "configuration": {
-      "title": "Waitlight",
+      "title": "agenttop",
       "properties": {
-        "waitlight.idleAfterMinutes": {
+        "agenttop.idleAfterMinutes": {
           "type": "number",
           "default": 30,
           "minimum": 1,
           "description": "Show a session as Idle after this many minutes without activity."
         },
-        "waitlight.show": {
+        "agenttop.show": {
           "type": "string",
           "enum": [
             "all",
@@ -205,7 +205,7 @@
           ],
           "description": "Which Claude Code sessions to show."
         },
-        "waitlight.maxTitleLength": {
+        "agenttop.maxTitleLength": {
           "type": "number",
           "default": 24,
           "minimum": 10,
@@ -247,8 +247,10 @@
     "claude code",
     "ai",
     "agent",
+    "agents",
     "sessions",
     "status",
+    "top",
     "notifications"
   ],
   "galleryBanner": {

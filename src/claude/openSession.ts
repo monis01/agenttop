@@ -18,7 +18,7 @@ const CLAUDE_OPEN_COMMAND = 'claude-vscode.primaryEditor.open';
 export async function openClaudeSession(session: Session): Promise<void> {
   if (session.sessionId.endsWith('-fake')) {
     vscode.window.showInformationMessage(
-      'Waitlight: this is a fake session. Clicking a real session will open its Claude Code tab.',
+      'agenttop: this is a fake session. Clicking a real session will open its Claude Code tab.',
     );
     return;
   }

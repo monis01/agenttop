@@ -12,7 +12,7 @@ export function activate(context: vscode.ExtensionContext) {
   const store = new SessionStore();
   const statusBar = new StatusBar(store);
   const tree = new SessionTreeProvider(store);
-  const view = vscode.window.createTreeView('waitlight.sessions', { treeDataProvider: tree, showCollapseAll: true });
+  const view = vscode.window.createTreeView('agenttop.sessions', { treeDataProvider: tree, showCollapseAll: true });
 
   // Number badge on the section header when sessions need you.
   const updateBadge = () => {
@@ -24,17 +24,17 @@ export function activate(context: vscode.ExtensionContext) {
 
   // Small label next to the section title, like Timeline's "Workspace".
   const updateDescription = () => {
-    const show = vscode.workspace.getConfiguration('waitlight').get<string>('show', 'all');
+    const show = vscode.workspace.getConfiguration('agenttop').get<string>('show', 'all');
     const scope = show === 'thisFolder' ? 'This folder' : 'All folders';
     // Make fake mode obvious, so it's never mistaken for real sessions.
-    view.description = process.env.WAITLIGHT_SESSIONS_DIR ? `Fake sessions · ${scope}` : scope;
+    view.description = process.env.AGENTTOP_SESSIONS_DIR ? `Fake sessions · ${scope}` : scope;
   };
   updateDescription();
 
   // Remembered as a "context key" so package.json can show "Set up" or
   // "Remove" in the ⋯ menu, whichever applies.
   const updateTrackingKey = () =>
-    vscode.commands.executeCommand('setContext', 'waitlight.trackingOn', isTrackingSetUp());
+    vscode.commands.executeCommand('setContext', 'agenttop.trackingOn', isTrackingSetUp());
   updateTrackingKey();
   // If tracking is on, make sure the installed hook script is this version's.
   if (isTrackingSetUp()) refreshInstalledScript(context);
@@ -55,7 +55,7 @@ export function activate(context: vscode.ExtensionContext) {
   };
 
   const setShow = (value: 'all' | 'thisFolder') =>
-    vscode.workspace.getConfiguration('waitlight').update('show', value, vscode.ConfigurationTarget.Global);
+    vscode.workspace.getConfiguration('agenttop').update('show', value, vscode.ConfigurationTarget.Global);
 
   context.subscriptions.push(
     store,
@@ -70,14 +70,14 @@ export function activate(context: vscode.ExtensionContext) {
       if (session) openClaudeSession(session);
     }),
     // Title bar buttons (see "menus" > "view/title" in package.json).
-    vscode.commands.registerCommand('waitlight.refresh', () => store.refresh(true)),
-    vscode.commands.registerCommand('waitlight.showThisFolder', () => setShow('thisFolder')),
-    vscode.commands.registerCommand('waitlight.showAllFolders', () => setShow('all')),
-    vscode.commands.registerCommand('waitlight.openSettings', () =>
+    vscode.commands.registerCommand('agenttop.refresh', () => store.refresh(true)),
+    vscode.commands.registerCommand('agenttop.showThisFolder', () => setShow('thisFolder')),
+    vscode.commands.registerCommand('agenttop.showAllFolders', () => setShow('all')),
+    vscode.commands.registerCommand('agenttop.openSettings', () =>
       vscode.commands.executeCommand('workbench.action.openSettings', `@ext:${context.extension.id}`),
     ),
-    vscode.commands.registerCommand('waitlight.nextNeedsYou', nextNeedsYou),
-    vscode.commands.registerCommand('waitlight.copyPrompt', async (node: Node) => {
+    vscode.commands.registerCommand('agenttop.nextNeedsYou', nextNeedsYou),
+    vscode.commands.registerCommand('agenttop.copyPrompt', async (node: Node) => {
       if (node?.kind !== 'prompt') return;
       await vscode.env.clipboard.writeText(node.prompt.text);
       vscode.window.setStatusBarMessage('$(copy) Prompt copied', 2000);
@@ -87,16 +87,16 @@ export function activate(context: vscode.ExtensionContext) {
       await vscode.env.clipboard.writeText(id);
       vscode.window.setStatusBarMessage('$(copy) Session ID copied', 2000);
     }),
-    vscode.commands.registerCommand('waitlight.checkSetup', () => checkSetup(context)),
-    vscode.commands.registerCommand('waitlight.setUpTracking', async () => {
+    vscode.commands.registerCommand('agenttop.checkSetup', () => checkSetup(context)),
+    vscode.commands.registerCommand('agenttop.setUpTracking', async () => {
       await setUpTracking(context);
       updateTrackingKey();
     }),
-    vscode.commands.registerCommand('waitlight.removeTracking', async () => {
+    vscode.commands.registerCommand('agenttop.removeTracking', async () => {
       await removeTracking();
       updateTrackingKey();
     }),
-    vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration('waitlight.show') && updateDescription()),
+    vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration('agenttop.show') && updateDescription()),
   );
 }
 

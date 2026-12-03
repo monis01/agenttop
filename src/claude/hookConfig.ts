@@ -1,4 +1,4 @@
-// Pure functions that add or remove Waitlight's entries in Claude Code's
+// Pure functions that add or remove agenttop's entries in Claude Code's
 // settings object (the parsed ~/.claude/settings.json). No file access here,
 // so this is easy to test.
 //
@@ -8,7 +8,7 @@
 // There's no "id" field for hooks, so we recognise ours by the script name
 // in the command. Removing only touches entries whose command contains it.
 
-export const HOOK_MARKER = 'waitlight-hook.js';
+export const HOOK_MARKER = 'agenttop-hook.js';
 
 // [event, matcher]. No matcher = every occurrence of that event.
 export const HOOK_EVENTS: Array<[string, string | undefined]> = [
@@ -26,7 +26,7 @@ type Json = Record<string, any>;
 
 const isOurs = (h: any) => typeof h?.command === 'string' && h.command.includes(HOOK_MARKER);
 
-export function removeWaitlightHooks(settings: Json): Json {
+export function removeAgenttopHooks(settings: Json): Json {
   const result: Json = { ...settings };
   if (!result.hooks || typeof result.hooks !== 'object') return result;
 
@@ -46,8 +46,8 @@ export function removeWaitlightHooks(settings: Json): Json {
   return result;
 }
 
-export function addWaitlightHooks(settings: Json, command: string): Json {
-  const result = removeWaitlightHooks(settings); // never add twice
+export function addAgenttopHooks(settings: Json, command: string): Json {
+  const result = removeAgenttopHooks(settings); // never add twice
   const hooks: Json = { ...(result.hooks ?? {}) };
   for (const [event, matcher] of HOOK_EVENTS) {
     const group: Json = { hooks: [{ type: 'command', command, timeout: 10 }] };
@@ -58,7 +58,7 @@ export function addWaitlightHooks(settings: Json, command: string): Json {
   return result;
 }
 
-export function hasWaitlightHooks(settings: Json): boolean {
+export function hasAgenttopHooks(settings: Json): boolean {
   return Object.values<any>(settings?.hooks ?? {}).some(
     (groups) => Array.isArray(groups) && groups.some((g) => Array.isArray(g?.hooks) && g.hooks.some(isOurs)),
   );

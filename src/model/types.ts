@@ -1,4 +1,4 @@
-// The shared "language" of Waitlight. Every agent adapter (Claude now,
+// The shared "language" of agenttop. Every agent adapter (Claude now,
 // Codex/Gemini later) writes status files in this shape, and the UI only
 // ever reads this shape.
 

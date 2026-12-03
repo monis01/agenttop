@@ -72,7 +72,7 @@ test('broken lines are ignored', () => {
 });
 
 test('reads a growing file, including a line split across two writes', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'waitlight-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agenttop-test-'));
   const file = path.join(dir, 'session.jsonl');
   const second = human('second prompt — with “unicode” ✓');
   fs.writeFileSync(file, human('first prompt') + '\n' + second.slice(0, 30));
@@ -86,7 +86,7 @@ test('reads a growing file, including a line split across two writes', () => {
 });
 
 test("loads a prompt's images on demand", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'waitlight-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agenttop-test-'));
   const file = path.join(dir, 'session.jsonl');
   const img = (data: string) => ({ type: 'image', source: { type: 'base64', media_type: 'image/png', data } });
   fs.writeFileSync(file, human('hi') + '\n' + human([{ type: 'text', text: 'pics' }, img('AAA'), img('BBB')]) + '\n');

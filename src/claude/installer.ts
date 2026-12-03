@@ -3,18 +3,18 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { claudeDir } from '../model/sessionStore';
-import { addWaitlightHooks, hasWaitlightHooks, HOOK_MARKER, removeWaitlightHooks } from './hookConfig';
+import { addAgenttopHooks, hasAgenttopHooks, HOOK_MARKER, removeAgenttopHooks } from './hookConfig';
 
-// "Waitlight: Set up session tracking" and "Waitlight: Remove session tracking".
+// "agenttop: Set up session tracking" and "agenttop: Remove session tracking".
 //
-// The only code that changes a file outside Waitlight's own folder. Rules:
+// The only code that changes a file outside agenttop's own folder. Rules:
 //  - ask first, change nothing if you say no;
 //  - back up settings.json before writing;
 //  - keep every existing setting and hook, only add or remove our own entries;
 //  - if settings.json can't be read safely, stop and change nothing.
 
 const settingsFile = () => path.join(claudeDir(), 'settings.json');
-const ourFolder = () => path.join(claudeDir(), 'waitlight');
+const ourFolder = () => path.join(claudeDir(), 'agenttop');
 const installedScript = () => path.join(ourFolder(), HOOK_MARKER);
 
 export async function setUpTracking(context: vscode.ExtensionContext): Promise<void> {
@@ -23,11 +23,11 @@ export async function setUpTracking(context: vscode.ExtensionContext): Promise<v
     {
       modal: true,
       detail:
-        `Waitlight will add a few hook entries to ${settingsFile()} so Claude Code tells Waitlight when a session is running, needs you, or is done.\n\n` +
+        `agenttop will add a few hook entries to ${settingsFile()} so Claude Code tells agenttop when a session is running, needs you, or is done.\n\n` +
         '• A backup of settings.json is saved first.\n' +
         '• Your existing settings and hooks are kept.\n' +
         '• Everything stays on this computer.\n' +
-        '• "Waitlight: Remove session tracking" undoes it.',
+        '• "agenttop: Remove session tracking" undoes it.',
     },
     'Set Up',
   );
@@ -36,7 +36,7 @@ export async function setUpTracking(context: vscode.ExtensionContext): Promise<v
   const node = await findNode();
   if (!node) {
     vscode.window.showErrorMessage(
-      'Waitlight needs Node.js to run its hook, but couldn\'t find it. Install Node.js from nodejs.org, then run "Waitlight: Set up session tracking" again.',
+      'agenttop needs Node.js to run its hook, but couldn\'t find it. Install Node.js from nodejs.org, then run "agenttop: Set up session tracking" again.',
     );
     return;
   }
@@ -50,33 +50,33 @@ export async function setUpTracking(context: vscode.ExtensionContext): Promise<v
   fs.copyFileSync(context.asAbsolutePath(path.join('hooks', HOOK_MARKER)), installedScript());
 
   const command = `"${node}" "${installedScript()}"`;
-  const backup = writeSettings(addWaitlightHooks(settings, command));
+  const backup = writeSettings(addAgenttopHooks(settings, command));
   vscode.window.showInformationMessage(
-    `Session tracking is on. Send a message in a Claude Code chat to see it in Waitlight.${backup ? ` Backup: ${backup}` : ''}`,
+    `Session tracking is on. Send a message in a Claude Code chat to see it in agenttop.${backup ? ` Backup: ${backup}` : ''}`,
   );
 }
 
 export async function removeTracking(): Promise<void> {
   const settings = readSettings();
   if (settings === undefined) return;
-  if (!hasWaitlightHooks(settings)) {
-    vscode.window.showInformationMessage('Waitlight session tracking is not set up, so there is nothing to remove.');
+  if (!hasAgenttopHooks(settings)) {
+    vscode.window.showInformationMessage('agenttop session tracking is not set up, so there is nothing to remove.');
     return;
   }
   const ok = await vscode.window.showWarningMessage(
-    'Remove Waitlight session tracking?',
+    'Remove agenttop session tracking?',
     {
       modal: true,
-      detail: `Only Waitlight's own hook entries are removed from ${settingsFile()}. A backup is saved first. Your other settings and hooks are not touched.`,
+      detail: `Only agenttop's own hook entries are removed from ${settingsFile()}. A backup is saved first. Your other settings and hooks are not touched.`,
     },
     'Remove',
   );
   if (ok !== 'Remove') return;
 
-  const backup = writeSettings(removeWaitlightHooks(settings));
+  const backup = writeSettings(removeAgenttopHooks(settings));
   fs.rmSync(installedScript(), { force: true });
   fs.rmSync(path.join(ourFolder(), 'sessions'), { recursive: true, force: true });
-  vscode.window.showInformationMessage(`Waitlight session tracking removed.${backup ? ` Backup: ${backup}` : ''}`);
+  vscode.window.showInformationMessage(`agenttop session tracking removed.${backup ? ` Backup: ${backup}` : ''}`);
 }
 
 // Keeps the installed copy of the hook script in step with the extension
@@ -93,7 +93,7 @@ export function refreshInstalledScript(context: vscode.ExtensionContext): void {
 
 export function isTrackingSetUp(): boolean {
   const s = readSettingsQuietly();
-  return !!s && hasWaitlightHooks(s);
+  return !!s && hasAgenttopHooks(s);
 }
 
 // ---------- settings.json ----------
@@ -109,7 +109,7 @@ function readSettings(): Record<string, any> | undefined {
     throw new Error('not a JSON object');
   } catch (e: any) {
     vscode.window.showErrorMessage(
-      `Waitlight couldn't read ${file} (${e.message}), so it changed nothing. Fix the file or set up the hooks by hand.`,
+      `agenttop couldn't read ${file} (${e.message}), so it changed nothing. Fix the file or set up the hooks by hand.`,
     );
     return undefined;
   }
@@ -130,11 +130,11 @@ function writeSettings(data: Record<string, any>): string | undefined {
   let backup: string | undefined;
   if (fs.existsSync(file)) {
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    backup = `${file}.waitlight-backup-${stamp}`;
+    backup = `${file}.agenttop-backup-${stamp}`;
     fs.copyFileSync(file, backup);
   }
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = `${file}.waitlight.tmp`;
+  const tmp = `${file}.agenttop.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + '\n');
   fs.renameSync(tmp, file);
   return backup;

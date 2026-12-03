@@ -5,19 +5,19 @@ import { claudeDir, sessionsDir } from '../model/sessionStore';
 import { HOOK_EVENTS, HOOK_MARKER } from './hookConfig';
 import { readLiveSessions } from './liveSessions';
 
-// "Waitlight: Check Setup": a plain report of everything Waitlight depends
+// "agenttop: Check Setup": a plain report of everything agenttop depends
 // on, so problems can be spotted (and reported) without guessing.
 
 let output: vscode.OutputChannel | undefined;
 
 export function checkSetup(context: vscode.ExtensionContext): void {
-  output ??= vscode.window.createOutputChannel('Waitlight');
+  output ??= vscode.window.createOutputChannel('agenttop');
   const lines: string[] = [];
   const ok = (good: boolean, text: string) => lines.push(`${good ? '✓' : '✗'} ${text}`);
   const info = (text: string) => lines.push(`  ${text}`);
 
   const dir = claudeDir();
-  lines.push(`Waitlight setup check · ${new Date().toLocaleString()}`, '');
+  lines.push(`agenttop setup check · ${new Date().toLocaleString()}`, '');
 
   // 1. Claude's folder
   ok(fs.existsSync(dir), `Claude Code folder: ${dir}`);
@@ -42,7 +42,7 @@ export function checkSetup(context: vscode.ExtensionContext): void {
   }
   if (settings) {
     ok(missing.length === 0, `Session tracking hooks: ${HOOK_EVENTS.length - missing.length} of ${HOOK_EVENTS.length} installed`);
-    if (missing.length) info(`Missing: ${missing.join(', ')}. Run "Waitlight: Set Up Session Tracking".`);
+    if (missing.length) info(`Missing: ${missing.join(', ')}. Run "agenttop: Set Up Session Tracking".`);
   }
 
   // 3. The hook command: Node and the script must both exist
@@ -54,7 +54,7 @@ export function checkSetup(context: vscode.ExtensionContext): void {
     ok(fs.existsSync(script), `Hook script: ${script}`);
     try {
       const bundled = fs.readFileSync(context.asAbsolutePath(path.join('hooks', HOOK_MARKER)), 'utf8');
-      ok(fs.readFileSync(script, 'utf8') === bundled, 'Hook script matches this Waitlight version');
+      ok(fs.readFileSync(script, 'utf8') === bundled, 'Hook script matches this agenttop version');
     } catch {
       // already reported above
     }
@@ -68,7 +68,7 @@ export function checkSetup(context: vscode.ExtensionContext): void {
     live !== null,
     live
       ? `Claude's open-chat list: ${live.length} open chat${live.length === 1 ? '' : 's'}`
-      : "Claude's open-chat list not found (Waitlight will rely on hooks only)",
+      : "Claude's open-chat list not found (agenttop will rely on hooks only)",
   );
 
   // 5. Last event received from the hooks
@@ -88,8 +88,8 @@ export function checkSetup(context: vscode.ExtensionContext): void {
   );
 
   // 6. Debug log
-  const debugOn = fs.existsSync(path.join(dir, 'waitlight', 'debug'));
-  info(`Event log: ${debugOn ? `on (${path.join(dir, 'waitlight', 'events.log')})` : 'off'}`);
+  const debugOn = fs.existsSync(path.join(dir, 'agenttop', 'debug'));
+  info(`Event log: ${debugOn ? `on (${path.join(dir, 'agenttop', 'events.log')})` : 'off'}`);
 
   output.clear();
   output.appendLine(lines.join('\n'));

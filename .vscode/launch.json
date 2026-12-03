@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run Waitlight (real Claude sessions)",
+      "name": "Run agenttop (real Claude sessions)",
       "type": "extensionHost",
       "request": "launch",
       "args": [
@@ -14,14 +14,14 @@
       "preLaunchTask": "npm: watch"
     },
     {
-      "name": "Run Waitlight (fake sessions)",
+      "name": "Run agenttop (fake sessions)",
       "type": "extensionHost",
       "request": "launch",
       "args": [
         "--extensionDevelopmentPath=${workspaceFolder}"
       ],
       "env": {
-        "WAITLIGHT_SESSIONS_DIR": "${workspaceFolder}/.dev-sessions"
+        "AGENTTOP_SESSIONS_DIR": "${workspaceFolder}/.dev-sessions"
       },
       "outFiles": [
         "${workspaceFolder}/dist/**/*.js"

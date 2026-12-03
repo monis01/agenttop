@@ -15,8 +15,8 @@ type SessionNode = { kind: 'session'; session: Session };
 type PromptNode = { kind: 'prompt'; session: Session; prompt: Prompt; index: number };
 export type Node = SessionNode | PromptNode;
 
-export const OPEN_COMMAND = 'waitlight.openSession';
-export const COPY_ID_COMMAND = 'waitlight.copySessionId';
+export const OPEN_COMMAND = 'agenttop.openSession';
+export const COPY_ID_COMMAND = 'agenttop.copySessionId';
 const TICK_MS = 15_000; // how often we check whether "waiting 4m" needs to say "5m"
 
 // Redrawing a row closes any hover card that's open on it. So we redraw as
@@ -99,7 +99,7 @@ export class SessionTreeProvider implements vscode.TreeDataProvider<Node>, vscod
 function rowLook(s: Session): string {
   return JSON.stringify([
     sessionName(s),
-    vscode.workspace.getConfiguration('waitlight').get('maxTitleLength'),
+    vscode.workspace.getConfiguration('agenttop').get('maxTitleLength'),
     rowTime(s),
     STATE_ICON[s.state],
     s.state,
@@ -114,7 +114,7 @@ function sessionItem(s: Session): vscode.TreeItem {
   const hasPrompts = (s.prompts?.length ?? 0) > 0;
   // Titles are capped so the short time and the hover button still fit:
   // extensions can't reserve a right-hand column like Timeline does.
-  const maxTitle = vscode.workspace.getConfiguration('waitlight').get<number>('maxTitleLength', 24);
+  const maxTitle = vscode.workspace.getConfiguration('agenttop').get<number>('maxTitleLength', 24);
   const item = new vscode.TreeItem(
     oneLine(sessionName(s), maxTitle),
     hasPrompts ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None,

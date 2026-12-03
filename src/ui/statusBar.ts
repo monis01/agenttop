@@ -11,7 +11,7 @@ import { sessionName, STATE_COLOR, STATE_HEX as HEX } from './theme';
 // built-in icons, in a single color. The hover card allows a small image and
 // colored text, so the richer picture lives there.
 
-const OPEN_VIEW = 'waitlight.sessions.focus'; // VS Code creates "<viewId>.focus" for every view
+const OPEN_VIEW = 'agenttop.sessions.focus'; // VS Code creates "<viewId>.focus" for every view
 
 const SHORT: Record<SessionState, string> = {
   needsYou: 'need you',
@@ -27,8 +27,8 @@ export class StatusBar implements vscode.Disposable {
   private readonly item: vscode.StatusBarItem;
 
   constructor(private readonly store: SessionStore) {
-    this.item = vscode.window.createStatusBarItem('waitlight.status', vscode.StatusBarAlignment.Right, 100);
-    this.item.name = 'Waitlight';
+    this.item = vscode.window.createStatusBarItem('agenttop.status', vscode.StatusBarAlignment.Right, 100);
+    this.item.name = 'agenttop';
     this.item.command = OPEN_VIEW;
     store.onDidChange(() => this.render());
     this.render();
@@ -43,7 +43,7 @@ export class StatusBar implements vscode.Disposable {
     const counts = countByState(sessions);
 
     const n = sessions.length;
-    const label = n === 0 ? 'Waitlight' : `${n} session${n > 1 ? 's' : ''}`;
+    const label = n === 0 ? 'agenttop' : `${n} session${n > 1 ? 's' : ''}`;
     const needsYou = counts.needsYou > 0;
     const text = needsYou ? `$(bell-dot) ${label}` : `$(circle-large-outline) ${label}`;
     const card = hoverCard(sessions, counts);
@@ -84,7 +84,7 @@ function hoverCard(sessions: Session[], counts: Record<SessionState, number>): v
   md.supportHtml = true; // allows <img> and <span style="color:..."> (VS Code sanitizes the rest)
 
   if (sessions.length === 0) {
-    md.appendMarkdown('**Waitlight**\n\nNo Claude Code sessions yet.');
+    md.appendMarkdown('**agenttop**\n\nNo Claude Code sessions yet.');
     return md;
   }
 

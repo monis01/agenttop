@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Waitlight hook script.
+// agenttop hook script.
 //
-// Claude Code runs this on session events (set up by "Waitlight: Set up
+// Claude Code runs this on session events (set up by "agenttop: Set up
 // session tracking"). Claude sends the event as JSON on stdin; we turn it
 // into a small status file:
 //
-//   ~/.claude/waitlight/sessions/<session_id>.json
+//   ~/.claude/agenttop/sessions/<session_id>.json
 //
-// which the Waitlight extension reads. Rules:
+// which the agenttop extension reads. Rules:
 //   - Plain Node, no dependencies, so it runs on macOS, Linux and Windows.
 //   - Never print anything: for some events Claude reads stdout as an answer.
 //   - Never fail: any error is swallowed so Claude is never disturbed.
@@ -25,7 +25,7 @@ const NEEDS_YOU_NOTIFICATIONS = new Set(['permission_prompt', 'elicitation_dialo
 
 const startedAt = Date.now();
 const claudeDir = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
-const ourDir = path.join(claudeDir, 'waitlight');
+const ourDir = path.join(claudeDir, 'agenttop');
 
 let input = '';
 process.stdin.setEncoding('utf8');
@@ -63,7 +63,7 @@ function handle(ev) {
   const setState = (state, reason) => {
     if (s.state !== state) {
       s.state = state;
-      s.stateSince = now; // the time shown in Waitlight counts from here
+      s.stateSince = now; // the time shown in agenttop counts from here
     }
     // Why Claude is waiting on you, e.g. "Permission to run: npm test".
     if (state === 'needsYou') {
@@ -165,7 +165,7 @@ function writeJsonAtomic(file, data) {
   fs.renameSync(tmp, file);
 }
 
-// Only when ~/.claude/waitlight/debug exists: one line per event, to help us
+// Only when ~/.claude/agenttop/debug exists: one line per event, to help us
 // check which events Claude sends. Never logs prompt text.
 function debugLog(ev) {
   if (!fs.existsSync(path.join(ourDir, 'debug'))) return;
