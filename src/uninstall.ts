@@ -19,7 +19,16 @@ const EXTENSION_ID = 'monis01.agenttop'; // publisher.name — keep in sync with
 
 const home = os.homedir();
 const claudeDir = process.env.CLAUDE_CONFIG_DIR || path.join(home, '.claude');
-const ownFolder = path.resolve(__dirname, '..');
+// Compare real locations: folders can be reached through symlinks (e.g. a
+// symlinked ~/.vscode, or macOS's /var → /private/var).
+const realPath = (p: string) => {
+  try {
+    return fs.realpathSync(p);
+  } catch {
+    return path.resolve(p);
+  }
+};
+const ownFolder = realPath(path.resolve(__dirname, '..'));
 
 // Extension folders of VS Code and common VS Code-based editors.
 const EXTENSION_DIRS = ['.vscode', '.vscode-insiders', '.cursor', '.windsurf', '.vscode-oss', '.vscode-server', '.cursor-server'].map(
@@ -44,7 +53,7 @@ function stillInstalledElsewhere(): boolean {
     for (const name of names) {
       if (!name.toLowerCase().startsWith(`${EXTENSION_ID}-`)) continue;
       if (obsolete[name]) continue;
-      if (path.resolve(dir, name) === ownFolder) continue;
+      if (realPath(path.join(dir, name)) === ownFolder) continue;
       return true;
     }
   }
@@ -55,8 +64,15 @@ function main(): void {
   if (stillInstalledElsewhere()) return;
 
   const settingsFile = path.join(claudeDir, 'settings.json');
-  try {
-    const settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+  if (fs.existsSync(settingsFile)) {
+    let settings: any;
+    try {
+      settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+    } catch {
+      // Can't read it safely: change nothing at all. In particular, keep our
+      // hook script, or Claude would try to run a missing file on every event.
+      return;
+    }
     if (hasAgenttopHooks(settings)) {
       const stamp = new Date().toISOString().replace(/[:.]/g, '-');
       fs.copyFileSync(settingsFile, `${settingsFile}.agenttop-backup-${stamp}`);
@@ -64,10 +80,9 @@ function main(): void {
       fs.writeFileSync(tmp, JSON.stringify(removeAgenttopHooks(settings), null, 2) + '\n');
       fs.renameSync(tmp, settingsFile);
     }
-  } catch {
-    // No settings file, or it can't be read safely: change nothing.
   }
 
+  // Our hooks are gone (or never existed), so our folder can go too.
   fs.rmSync(path.join(claudeDir, 'agenttop'), { recursive: true, force: true });
 }
 
