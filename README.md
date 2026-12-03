@@ -6,7 +6,20 @@
 
 agenttop shows all your Claude Code chat sessions in one place: which are running, done, or waiting for you, and what you asked in each, right inside VS Code, Cursor, and other VS Code–based editors. Jump to any chat in one click. Open source, fully local, and unofficial: not affiliated with Anthropic.
 
-<!-- TODO: add a short GIF or screenshot here, e.g. ![agenttop](media/demo.gif) -->
+<!-- Demo GIF goes here once recorded (see "Screenshots and demo" below):
+![agenttop: three Claude Code chats, one needs you, jump to it](media/screenshots/demo.gif)
+-->
+
+## What is this?
+
+When you run several Claude Code chats at once, it's hard to keep track of them:
+
+- Which chat is still **working**?
+- Which one is **waiting for you** to approve something or answer a question?
+- Which one has **finished**?
+- And what did you ask in each one, without scrolling back through long chats?
+
+agenttop answers all four from a single list in your editor's sidebar, like the `top` command does for running processes. It reads only what Claude Code already stores on your computer, plus a few optional [Claude Code hooks](https://code.claude.com/docs/en/hooks) for the "waiting for you" state. Nothing leaves your machine.
 
 ## What you get
 
@@ -26,6 +39,11 @@ agenttop shows all your Claude Code chat sessions in one place: which are runnin
 - **Status bar.** A quiet session count that turns blue with a bell when something needs you. Hover it for a summary.
 - **Session ID.** Hover the ⓘ next to a session's title to see its Claude session ID; click to copy it (handy for `claude --resume <id>`).
 
+<!-- Screenshots go here once taken:
+![The Claude Sessions list](media/screenshots/list.png)
+![Hover card of a session that needs you](media/screenshots/needs-you.png)
+-->
+
 ## Install
 
 | Editor | Where to get it |
@@ -40,14 +58,42 @@ agenttop shows all your Claude Code chat sessions in one place: which are runnin
 - [Node.js](https://nodejs.org), used to run the small hook script
 - VS Code 1.90 or newer, or an editor based on it
 
-## Setup
+## How to use it
 
-1. Install agenttop. Your open Claude Code chats appear in **Explorer → Claude Sessions** straight away, showing Running and Done.
-2. To also see **Needs you**, run **agenttop: Set Up Session Tracking** (or use the button in the Claude Sessions list). agenttop asks first, then:
+### 1. First-time setup (about 1 minute)
+
+1. **Install agenttop** (see above).
+2. **Open the list:** in the Explorer (top icon in the left bar), find the **Claude Sessions** section. Your open Claude Code chats are already there, showing **Running** and **Done**.
+3. **Turn on "Needs you":** click **Set Up Session Tracking** in the list's **⋯** menu (or run **agenttop: Set Up Session Tracking** from the Command Palette). agenttop explains what it will change and asks first. If you agree, it:
    - backs up `~/.claude/settings.json`,
-   - adds a few [Claude Code hooks](https://code.claude.com/docs/en/hooks), keeping all your existing settings and hooks,
+   - adds a few Claude Code hooks, keeping all your existing settings and hooks,
    - copies a small script to `~/.claude/agenttop/`.
-3. Start a new chat. Chats that were already open may need a restart to pick up the hooks.
+4. **Start a new Claude Code chat.** Chats that were already open may need a restart to pick up the hooks.
+5. **Check it worked:** run **agenttop: Check Setup**. Every line should show ✓.
+
+### 2. Everyday use
+
+| You want to… | Do this |
+|---|---|
+| See which chats need you | Look for 🔔 blue rows, the blue bell in the status bar, or the number badge on **Claude Sessions** |
+| Know why a chat is waiting | Hover its row |
+| Jump to the chat that has waited longest | <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd> (press again for the next one) |
+| Open any chat | Hover its row and click ↗ |
+| See what you asked | Expand the chat (›); hover a prompt for its full text and images |
+| Reuse a prompt | Right-click it → **Copy Prompt** |
+| See only this window's chats | Click the filter button in the list's title bar |
+| Get a chat's session ID | Hover the chat, then hover or click the ⓘ next to its title |
+
+### 3. Try it out in 5 minutes
+
+A quick way to see every feature working:
+
+1. Open two Claude Code chats.
+2. In the first, ask something that needs approval, for example: *"Create a file called test.txt"*. The row turns **🔔 blue** and the hover shows *"Permission to edit: test.txt"*.
+3. In the second, ask a longer task, for example: *"Explain this project's structure"*. The row shows the **gold spinner** (Running).
+4. Press <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd>. You land on the first chat. Approve the request: the row goes back to Running, then **✓ Done**.
+5. Expand either chat to see your prompts. Paste an image into a chat, then hover that prompt to see the preview.
+6. Close a chat tab. Its row disappears within a second.
 
 ## Commands
 
@@ -61,7 +107,13 @@ Open the Command Palette (<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P
 | Check Setup | Shows what's installed and when the last event arrived |
 | Refresh | Re-reads all sessions |
 
-The ⋯ menu on the Claude Sessions list has the same actions, plus a filter button to show only this window's folder.
+## Settings
+
+| Setting | Default | What it does |
+|---|---|---|
+| `agenttop.show` | `all` | Show sessions from all folders, or only this window's (also the filter button in the list) |
+| `agenttop.idleAfterMinutes` | `30` | A Done session turns grey (Idle) after this many quiet minutes |
+| `agenttop.maxTitleLength` | `24` | Longest title shown before it's shortened, so the time stays visible |
 
 ## Privacy
 
@@ -73,14 +125,6 @@ It only reads files Claude Code already keeps on your machine (your open chats a
 
 - **agenttop: Remove Session Tracking** removes only agenttop's hook entries (after a backup). Your other settings and hooks are untouched.
 - **Uninstalling the extension** does the same automatically after the editor restarts, and deletes `~/.claude/agenttop/`, unless agenttop is still installed in another editor that uses the hooks.
-
-## Settings
-
-| Setting | Default | What it does |
-|---|---|---|
-| `agenttop.show` | `all` | Show sessions from all folders, or only this window's (also the filter button in the list) |
-| `agenttop.idleAfterMinutes` | `30` | A Done session turns grey (Idle) after this many quiet minutes |
-| `agenttop.maxTitleLength` | `24` | Longest title shown before it's shortened, so the time stays visible |
 
 ## Troubleshooting
 
@@ -100,16 +144,74 @@ Still stuck? [Open an issue](https://github.com/monis01/Waitlight/issues) with t
 - The list of open chats and the chat logs are internal Claude Code files. A Claude Code update could change them; agenttop then falls back to the hooks.
 - Tested on macOS so far. Windows and Linux are supported in the code but not yet tested; reports are welcome.
 
-## Contributing
+---
 
-Issues and pull requests are welcome at [github.com/monis01/Waitlight](https://github.com/monis01/Waitlight).
+## Development
+
+### Run it from source
 
 ```sh
+git clone https://github.com/monis01/Waitlight.git
+cd Waitlight
 npm install
-npm test          # unit tests
-npm run fake:live # fake sessions for UI work; then F5 → "Run agenttop (fake sessions)"
-npm run package   # build a .vsix to install by hand
 ```
+
+Then open the folder in VS Code, choose a launch configuration in **Run and Debug**, and press <kbd>F5</kbd>. A second editor window opens with agenttop loaded:
+
+| Launch configuration | Use it for |
+|---|---|
+| **Run agenttop (real Claude sessions)** | Testing with your real Claude Code chats |
+| **Run agenttop (fake sessions)** | UI work without Claude. First run `npm run fake:live` to create pretend sessions that change state every few seconds. The list header says "Fake sessions" in this mode. |
+
+After editing code, press <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F5</kbd> to reload the test window.
+
+### Project structure
+
+| Path | What it does |
+|---|---|
+| `src/extension.ts` | Starts everything and registers commands |
+| `src/model/` | The session data and the store that combines all sources |
+| `src/claude/` | Everything Claude-specific: hook setup, open-chat list, chat logs, opening chats |
+| `src/ui/` | The sidebar list, status bar, hover cards, colors and wording |
+| `hooks/agenttop-hook.js` | The script Claude Code runs on each event |
+| `src/uninstall.ts` | Cleanup that runs when the extension is uninstalled |
+| `test/` | Automated tests |
+
+### Testing
+
+**Automated tests:**
+
+```sh
+npm test
+```
+
+**Build the install file** (`.vsix`) to test in another editor (Cursor, Windsurf…) or on another computer:
+
+```sh
+npm run package
+```
+
+**What is tested so far**
+
+| Area | Automated tests | Checked by hand |
+|---|---|---|
+| Adding/removing hooks in Claude's settings | ✅ 8 tests | ✅ |
+| Reading chat logs (prompts, titles, images) | ✅ 11 tests | ✅ |
+| Hook script (state changes, waiting reasons) | — | ✅ with simulated events |
+| Uninstall cleanup | — | ✅ with a fake home folder |
+| Session list, hover cards, status bar | — | ✅ macOS, VS Code |
+| Open chat (↗), open/close detection | — | ✅ macOS, VS Code |
+| Needs you, shortcut, Check Setup, Copy Prompt | — | ⏳ not yet |
+| Cursor, Windsurf | — | ⏳ not yet |
+| Windows, Linux | — | ⏳ not yet |
+
+### Screenshots and demo
+
+Images live in `media/screenshots/` and are referenced from this README with relative paths. When packaging, `vsce` turns them into GitHub links, so they show up in the stores once the repository is pushed. Keep them out of the `.vsix` itself (they're excluded in `.vscodeignore`).
+
+## Contributing
+
+Issues and pull requests are welcome at [github.com/monis01/Waitlight](https://github.com/monis01/Waitlight). Please run `npm test` before opening a pull request.
 
 ## License
 
