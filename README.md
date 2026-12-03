@@ -193,17 +193,25 @@ npm run package
 
 **What is tested so far**
 
-| Area | Automated tests | Checked by hand |
-|---|---|---|
-| Adding/removing hooks in Claude's settings | ✅ 8 tests | ✅ |
-| Reading chat logs (prompts, titles, images) | ✅ 11 tests | ✅ |
-| Hook script (state changes, waiting reasons) | — | ✅ with simulated events |
-| Uninstall cleanup | — | ✅ with a fake home folder |
-| Session list, hover cards, status bar | — | ✅ macOS, VS Code |
-| Open chat (↗), open/close detection | — | ✅ macOS, VS Code |
-| Needs you, shortcut, Check Setup, Copy Prompt | — | ⏳ not yet |
-| Cursor, Windsurf | — | ⏳ not yet |
-| Windows, Linux | — | ⏳ not yet |
+75 automated tests run in about a second with `npm test`:
+
+| Area | Test file | Automated tests | Checked by hand |
+|---|---|---|---|
+| Hook script: state changes, waiting reasons, prompts, never prints, never fails | `hookScript.test.ts` | ✅ 16 | ✅ |
+| Which state to show, idle timeout, list order, longest-waiting first | `stateRules.test.ts` | ✅ 13 | ✅ |
+| Reading chat logs: prompts, titles, images, growing files | `transcripts.test.ts` | ✅ 11 | ✅ |
+| Adding/removing hooks in Claude's settings | `hookConfig.test.ts` | ✅ 8 | ✅ |
+| Time wording ("needs you · 4m", "yesterday") | `format.test.ts` | ✅ 7 | ✅ |
+| Image thumbnail grid | `thumbnails.test.ts` | ✅ 7 | ✅ |
+| Uninstall cleanup (other editors, broken settings, symlinks) | `uninstall.test.ts` | ✅ 7 | ✅ |
+| Reading Claude's list of open chats | `liveSessions.test.ts` | ✅ 6 | ✅ |
+| Session list, hover cards, status bar (VS Code UI) | — | — | ✅ macOS, VS Code |
+| Set Up / Remove Session Tracking dialogs | — | — (logic covered by `hookConfig`) | ⏳ not yet |
+| Opening a chat (↗), shortcut, Check Setup, Copy Prompt | — | — | ↗ ✅; others ⏳ |
+| Cursor, Windsurf | — | — | ⏳ not yet |
+| Windows, Linux | — | — | ⏳ not yet |
+
+The parts without automated tests are the ones that only run inside the editor (the list, dialogs, commands). They need manual checks or editor-based tests, which may come later.
 
 ### Screenshots and demo
 

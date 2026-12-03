@@ -4,7 +4,8 @@ import { isTrackingSetUp, refreshInstalledScript, removeTracking, setUpTracking 
 import { openClaudeSession } from './claude/openSession';
 import { SessionStore } from './model/sessionStore';
 import { COPY_ID_COMMAND, Node, OPEN_COMMAND, SessionTreeProvider } from './ui/sessionTree';
-import { needsYouLongestFirst, StatusBar } from './ui/statusBar';
+import { needsYouLongestFirst } from './model/stateRules';
+import { StatusBar } from './ui/statusBar';
 
 // VS Code calls activate() once, shortly after the editor starts
 // (see "activationEvents" in package.json). We wire the pieces together here.

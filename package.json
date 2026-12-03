@@ -222,7 +222,7 @@
     "fake": "node scripts/fake-sessions.js",
     "fake:live": "node scripts/fake-sessions.js --live",
     "vscode:uninstall": "node ./dist/uninstall.js",
-    "test": "esbuild \"test/*.test.ts\" --bundle --platform=node --format=cjs --outdir=out-test --log-level=warning && node --test \"out-test/*.test.js\"",
+    "test": "esbuild \"test/*.test.ts\" src/uninstall.ts --bundle --platform=node --format=cjs --outdir=out-test --outbase=. --alias:vscode=./test/vscode-stub.ts --log-level=warning && node --test \"out-test/test/*.test.js\"",
     "vscode:prepublish": "node esbuild.js --production",
     "package": "npx @vscode/vsce package"
   },

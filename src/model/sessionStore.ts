@@ -4,6 +4,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { LiveSession, readLiveSessions } from '../claude/liveSessions';
 import { forgetTranscriptsExcept, readTranscript, transcriptPath } from '../claude/transcripts';
+import { applyIdle, decideState, sortSessions } from './stateRules';
 import { Session, SessionState, STATE_ORDER } from './types';
 
 // Claude Code's folder (normally ~/.claude; CLAUDE_CONFIG_DIR can move it).
@@ -63,23 +64,14 @@ export class SessionStore implements vscode.Disposable {
     const live = FAKE_DIR ? null : readLiveSessions(claudeDir());
     const sessions = (live ? this.combine(hooked, live) : hooked)
       .filter((s) => !onlyThisFolder || isInOpenFolder(s.cwd))
-      // "Done" turns grey after a quiet spell. Running and Needs you never do.
-      .map((s) => (s.state === 'done' && now - (s.stateSince ?? s.updatedAt) > idleMs ? { ...s, state: 'idle' as const } : s));
-    // Stable order: newest session first, idle ones at the bottom.
-    // We deliberately do NOT sort by state: a state change would make rows
-    // swap places, VS Code would redraw the whole list, and any open hover
-    // card would close. Color, badge and status bar show "needs you" instead.
-    const started = (s: Session) => s.startedAt ?? s.prompts?.[0]?.at ?? 0;
-    const isIdle = (s: Session) => (s.state === 'idle' ? 1 : 0);
-    sessions.sort(
-      (a, b) => isIdle(a) - isIdle(b) || started(b) - started(a) || a.sessionId.localeCompare(b.sessionId),
-    );
+      .map((s) => applyIdle(s, now, idleMs));
+    const sorted = sortSessions(sessions); // rules in stateRules.ts
 
     // Only redraw the UI when something actually changed.
-    const snapshot = JSON.stringify(sessions);
+    const snapshot = JSON.stringify(sorted);
     if (snapshot !== this.lastSnapshot) {
       this.lastSnapshot = snapshot;
-      this.sessions = sessions;
+      this.sessions = sorted;
       this.changed.fire();
     }
   }
@@ -146,19 +138,6 @@ export class SessionStore implements vscode.Disposable {
     this.listeners.forEach((l) => l.dispose());
     this.changed.dispose();
   }
-}
-
-// Which state to show, and (if known) when it began.
-function decideState(l: LiveSession, h: Session | undefined, hasPrompts: boolean): { state: SessionState; changedAt?: number } {
-  // "Needs you" comes only from hooks. It ends when Claude reports idle
-  // again after it (e.g. you denied a permission and Claude stopped).
-  if (h?.state === 'needsYou' && !(l.busy === false && (l.statusAt ?? 0) > (h.stateSince ?? 0))) {
-    return { state: 'needsYou', changedAt: h.stateSince };
-  }
-  if (l.busy === true) return { state: 'working', changedAt: l.statusAt };
-  if (l.busy === false) return { state: hasPrompts ? 'done' : 'idle', changedAt: l.statusAt };
-  // Claude's flag missing (older/newer Claude version): use hooks alone.
-  return { state: h?.state ?? 'idle', changedAt: h?.stateSince };
 }
 
 function deleteStatusFile(sessionId: string): void {

@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { SessionStore } from '../model/sessionStore';
+import { needsYouLongestFirst } from '../model/stateRules';
 import { Session, SessionState, STATE_ORDER } from '../model/types';
 import { sessionName, STATE_COLOR, STATE_HEX as HEX } from './theme';
 
@@ -64,13 +65,6 @@ export class StatusBar implements vscode.Disposable {
   dispose(): void {
     this.item.dispose();
   }
-}
-
-// Sessions that need you, the one that has waited longest first.
-export function needsYouLongestFirst(sessions: Session[]): Session[] {
-  return sessions
-    .filter((s) => s.state === 'needsYou')
-    .sort((a, b) => (a.stateSince ?? a.updatedAt) - (b.stateSince ?? b.updatedAt));
 }
 
 function countByState(sessions: Session[]): Record<SessionState, number> {
