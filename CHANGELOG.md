@@ -12,3 +12,4 @@ First public preview.
 - Status bar count with a summary card.
 - One-time, consent-based hook setup with backup; "Remove Session Tracking"; automatic cleanup on uninstall.
 - "Check Setup" report.
+- Session ID behind an ⓘ icon in the session card; click to copy.
