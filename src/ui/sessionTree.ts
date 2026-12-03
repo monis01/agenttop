@@ -16,6 +16,7 @@ type PromptNode = { kind: 'prompt'; session: Session; prompt: Prompt; index: num
 export type Node = SessionNode | PromptNode;
 
 export const OPEN_COMMAND = 'waitlight.openSession';
+export const COPY_ID_COMMAND = 'waitlight.copySessionId';
 const TICK_MS = 15_000; // how often we check whether "waiting 4m" needs to say "5m"
 
 // Redrawing a row closes any hover card that's open on it. So we redraw as
@@ -150,7 +151,7 @@ function promptItem(node: PromptNode): vscode.TreeItem {
 function card(): vscode.MarkdownString {
   const md = new vscode.MarkdownString('', true); // true = allow $(icon) syntax
   md.supportHtml = true; // only for colored dots; VS Code strips anything unsafe
-  md.isTrusted = { enabledCommands: [OPEN_COMMAND] }; // the only link the card may run
+  md.isTrusted = { enabledCommands: [OPEN_COMMAND, COPY_ID_COMMAND] }; // the only links the card may run
   return md;
 }
 
@@ -163,7 +164,9 @@ function sessionCard(s: Session): vscode.MarkdownString {
   md.appendMarkdown(`${hexDot(s.state)} **${STATE_LABEL[s.state]}** · ${t.text}\n\n`);
   md.appendMarkdown('**');
   md.appendText(sessionName(s));
-  md.appendMarkdown('**\n\n');
+  // ⓘ next to the title: hover shows the session ID, click copies it.
+  const idArgs = encodeURIComponent(JSON.stringify([s.sessionId]));
+  md.appendMarkdown(`** [$(info)](command:${COPY_ID_COMMAND}?${idArgs} "Session ID: ${s.sessionId} (click to copy)")\n\n`);
   if (s.waitingFor) {
     md.appendMarkdown('$(bell) ');
     md.appendText(s.waitingFor);

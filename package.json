@@ -98,6 +98,12 @@
         "title": "Check Setup",
         "category": "Waitlight",
         "icon": "$(checklist)"
+      },
+      {
+        "command": "waitlight.copySessionId",
+        "title": "Copy Session ID",
+        "category": "Waitlight",
+        "icon": "$(copy)"
       }
     ],
     "menus": {
@@ -162,6 +168,10 @@
         },
         {
           "command": "waitlight.copyPrompt",
+          "when": "false"
+        },
+        {
+          "command": "waitlight.copySessionId",
           "when": "false"
         }
       ]

@@ -3,7 +3,7 @@ import { checkSetup } from './claude/checkSetup';
 import { isTrackingSetUp, refreshInstalledScript, removeTracking, setUpTracking } from './claude/installer';
 import { openClaudeSession } from './claude/openSession';
 import { SessionStore } from './model/sessionStore';
-import { Node, OPEN_COMMAND, SessionTreeProvider } from './ui/sessionTree';
+import { COPY_ID_COMMAND, Node, OPEN_COMMAND, SessionTreeProvider } from './ui/sessionTree';
 import { needsYouLongestFirst, StatusBar } from './ui/statusBar';
 
 // VS Code calls activate() once, shortly after the editor starts
@@ -81,6 +81,11 @@ export function activate(context: vscode.ExtensionContext) {
       if (node?.kind !== 'prompt') return;
       await vscode.env.clipboard.writeText(node.prompt.text);
       vscode.window.setStatusBarMessage('$(copy) Prompt copied', 2000);
+    }),
+    vscode.commands.registerCommand(COPY_ID_COMMAND, async (id: string) => {
+      if (typeof id !== 'string') return;
+      await vscode.env.clipboard.writeText(id);
+      vscode.window.setStatusBarMessage('$(copy) Session ID copied', 2000);
     }),
     vscode.commands.registerCommand('waitlight.checkSetup', () => checkSetup(context)),
     vscode.commands.registerCommand('waitlight.setUpTracking', async () => {
