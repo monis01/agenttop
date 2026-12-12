@@ -2,13 +2,11 @@
 
 **Like `top`, for your AI agent sessions.** Currently supports Claude Code.
 
-> **Preview.** Early version: feedback and bug reports are very welcome.
+> **Preview.** Early version: feedback and bug reports are very welcome. Want to help test? Follow the 15-minute **[tester guide](TESTING.md)**.
 
 agenttop shows all your Claude Code chat sessions in one place: which are running, done, or waiting for you, and what you asked in each, right inside VS Code, Cursor, and other VS Code–based editors. Jump to any chat in one click. Open source, fully local, and unofficial: not affiliated with Anthropic.
 
-<!-- Demo GIF goes here once recorded (see "Screenshots and demo" below):
-![agenttop: three Claude Code chats, one needs you, jump to it](media/screenshots/demo.gif)
--->
+![agenttop: a session needs you, the status bar turns blue, then everything finishes](media/screenshots/demo.gif)
 
 ## What is this?
 
@@ -28,19 +26,26 @@ agenttop answers all four from a single list in your editor's sidebar, like the 
 | Icon | State | Meaning |
 |---|---|---|
 | 🔔 blue | **Needs you** | Claude is waiting for a permission or an answer |
-| spinner, gold | **Running** | Claude is working |
+| ● gold | **Running** | Claude is working |
 | ✓ green | **Done** | Finished; waiting for your next prompt |
 | ○ grey | **Idle** | Nothing happening for a while |
 
 - **Why it's waiting.** Hover a session to see, for example, "Permission to run: npm test" or "Claude asked: Which database?".
-- **What you asked.** Expand a session to see every prompt you sent, newest first. Hover a prompt for the full text, when you sent it, and previews of any images you attached. Right-click a prompt to copy it.
+- **What you asked.** Expand a session to see every prompt you sent, newest first. Hover a prompt for the full text, when you sent it, previews of any images you attached, and the tokens Claude used answering it. Copy it from the card or the right-click menu.
+- **Only this window's chats.** By default the list shows the chats opened in this editor window (plus terminal chats in its folder). Switch to all windows with the filter button.
+- **Hide what you don't need.** Hide a session from the list (the chat stays open). It comes back by itself when it needs you or gets a new prompt.
 - **Jump to a chat.** Click the ↗ button on a row to open or focus that Claude Code tab.
 - **Next session that needs you.** Press <kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd> (macOS) or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd> (Windows/Linux) to jump to the chat that has waited longest. Press again for the next one.
 - **Status bar.** A quiet session count that turns blue with a bell when something needs you. Hover it for a summary.
 - **Session ID.** Hover the ⓘ next to a session's title to see its Claude session ID; click to copy it (handy for `claude --resume <id>`).
 
-<!-- Screenshots go here once taken:
-![The Claude Sessions list](media/screenshots/list.png)
+![The Claude Sessions list: needs you, running, done, idle and a new chat](media/screenshots/list.png)
+
+![Click a session to see what you asked, newest first](media/screenshots/prompts.png)
+
+![The status bar turns blue with a bell when a session needs you](media/screenshots/status-bar.png)
+
+<!-- To add once taken (needs a real mouse hover):
 ![Hover card of a session that needs you](media/screenshots/needs-you.png)
 -->
 
@@ -50,7 +55,7 @@ agenttop answers all four from a single list in your editor's sidebar, like the 
 |---|---|
 | **VS Code** | Extensions view → search **agenttop** (Visual Studio Marketplace) |
 | **Cursor, Windsurf, VSCodium** and other VS Code–based editors | Extensions view → search **agenttop** (Open VSX) |
-| Any of the above, manually | Download the `.vsix` from [GitHub Releases](https://github.com/monis01/Waitlight/releases), then Extensions view → **⋯** → **Install from VSIX…** |
+| Any of the above, manually | Download the `.vsix` from [GitHub Releases](https://github.com/monis01/agenttop/releases), then Extensions view → **⋯** → **Install from VSIX…** |
 
 **Requirements**
 
@@ -78,10 +83,12 @@ agenttop answers all four from a single list in your editor's sidebar, like the 
 | See which chats need you | Look for 🔔 blue rows, the blue bell in the status bar, or the number badge on **Claude Sessions** |
 | Know why a chat is waiting | Hover its row |
 | Jump to the chat that has waited longest | <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd> (press again for the next one) |
-| Open any chat | Hover its row and click ↗ |
-| See what you asked | Expand the chat (›); hover a prompt for its full text and images |
-| Reuse a prompt | Right-click it → **Copy Prompt** |
-| See only this window's chats | Click the filter button in the list's title bar |
+| Open any chat | Hover its row and click ↗ (or **Open chat** in its hover card) |
+| See what you asked | Click the chat row (or ›) to expand it; hover a prompt for its full text, images and tokens |
+| Reuse a prompt | **Copy prompt** in the prompt's hover card, or right-click it → **Copy Prompt** |
+| See every window's chats | Click the filter button in the list's title bar (click again for this window only) |
+| Hide a session | Hover its row and click the hide button (eye icon), right-click → **Hide from List**, or **Hide** in its hover card |
+| Bring hidden sessions back | **⋯** → **Show Hidden Sessions** (they also return when they need you or get a new prompt) |
 | Get a chat's session ID | Hover the chat, then hover or click the ⓘ next to its title |
 
 ### 3. Try it out in 5 minutes
@@ -90,7 +97,7 @@ A quick way to see every feature working:
 
 1. Open two Claude Code chats.
 2. In the first, ask something that needs approval, for example: *"Create a file called test.txt"*. The row turns **🔔 blue** and the hover shows *"Permission to edit: test.txt"*.
-3. In the second, ask a longer task, for example: *"Explain this project's structure"*. The row shows the **gold spinner** (Running).
+3. In the second, ask a longer task, for example: *"Explain this project's structure"*. The row shows the **gold dot** (Running).
 4. Press <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd>. You land on the first chat. Approve the request: the row goes back to Running, then **✓ Done**.
 5. Expand either chat to see your prompts. Paste an image into a chat, then hover that prompt to see the preview.
 6. Close a chat tab. Its row disappears within a second.
@@ -105,13 +112,14 @@ Open the Command Palette (<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P
 | Remove Session Tracking | Removes only agenttop's hook entries |
 | Go to Next Session That Needs You | Jumps to the longest-waiting chat (<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd>) |
 | Check Setup | Shows what's installed and when the last event arrived |
+| Show Hidden Sessions | Choose hidden sessions to bring back |
 | Refresh | Re-reads all sessions |
 
 ## Settings
 
 | Setting | Default | What it does |
 |---|---|---|
-| `agenttop.show` | `all` | Show sessions from all folders, or only this window's (also the filter button in the list) |
+| `agenttop.show` | `thisWindow` | `thisWindow`: chats opened in this editor window, plus terminal chats in its folder. `all`: chats from every window. Also the filter button in the list |
 | `agenttop.idleAfterMinutes` | `30` | A Done session turns grey (Idle) after this many quiet minutes |
 | `agenttop.maxTitleLength` | `24` | Longest title shown before it's shortened, so the time stays visible |
 
@@ -135,10 +143,11 @@ Start with **agenttop: Check Setup**. Each line is marked ✓ or ✗:
 - **↗ says the chat belongs to another folder.** Claude Code can only reopen a chat from a window that has that chat's folder open.
 - **The shortcut does nothing.** Another extension may use <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd>. Change it in **Keyboard Shortcuts** (search "agenttop").
 
-Still stuck? [Open an issue](https://github.com/monis01/Waitlight/issues) with the Check Setup output.
+Still stuck? [Open an issue](https://github.com/monis01/agenttop/issues) with the Check Setup output.
 
 ## Known limitations
 
+- **Tokens** come from Claude Code's chat log. "Wrote" is what Claude wrote in its answer. "Re-read" is how much of the conversation Claude read again at each step of its answer (mostly from cache), which is why it is much larger. It is shown for information, not as a cost or billing figure.
 - Claude Code reports "needs you" through hooks only, so that state needs the one-time setup.
 - After you approve a permission, a session can stay blue until the approved tool finishes.
 - The list of open chats and the chat logs are internal Claude Code files. A Claude Code update could change them; agenttop then falls back to the hooks.
@@ -151,8 +160,8 @@ Still stuck? [Open an issue](https://github.com/monis01/Waitlight/issues) with t
 ### Run it from source
 
 ```sh
-git clone https://github.com/monis01/Waitlight.git
-cd Waitlight
+git clone https://github.com/monis01/agenttop.git
+cd agenttop
 npm install
 ```
 
@@ -215,11 +224,27 @@ The parts without automated tests are the ones that only run inside the editor (
 
 ### Screenshots and demo
 
-Images live in `media/screenshots/` and are referenced from this README with relative paths. When packaging, `vsce` turns them into GitHub links, so they show up in the stores once the repository is pushed. Keep them out of the `.vsix` itself (they're excluded in `.vscodeignore`).
+Take screenshots with **fake sessions**, so no real prompts end up in them:
+
+1. Run `npm run fake` (or `npm run fake:live` for changing states).
+2. In **Run and Debug**, start **Run agenttop (screenshot demo)**. It's fake mode without the "Fake sessions" label.
+3. Capture these and save them in `media/screenshots/`:
+
+| File | What to show |
+|---|---|
+| `list.png` | The Claude Sessions list with all states: 🔔 blue, gold, ✓ green, grey "New chat" |
+| `needs-you.png` | Hover card of "Fix login redirect bug" showing *Permission to run: npm test -- auth* |
+| `prompts.png` | An expanded session with its prompts, and a prompt's hover card (text, tokens, Copy prompt) |
+| `status-bar.png` | The status bar item and its hover card with the donut |
+| `demo.gif` | Live status changing: running → 🔔 needs you → running → ✓ done, with the status bar following. Made from demo-mode captures; a version with real chats and <kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd> can replace it later |
+
+On macOS: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd>, then <kbd>Space</kbd>, then click a window. For the GIF, [Kap](https://getkap.co) is free and exports GIF directly; keep it under about 5 MB.
+
+Then remove the `<!--` `-->` around the image placeholders in this README. The stores can't play video, only images and GIFs. When packaging, `vsce` turns `media/screenshots/…` into GitHub links, so the repository must be pushed and public. The images are kept out of the `.vsix` itself (see `.vscodeignore`).
 
 ## Contributing
 
-Issues and pull requests are welcome at [github.com/monis01/Waitlight](https://github.com/monis01/Waitlight). Please run `npm test` before opening a pull request.
+Issues and pull requests are welcome at [github.com/monis01/agenttop](https://github.com/monis01/agenttop). Please run `npm test` before opening a pull request.
 
 ## License
 

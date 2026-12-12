@@ -12,3 +12,4 @@ out-test/**
 .github/**
 .gitignore
 media/screenshots/**
+TESTING.md
