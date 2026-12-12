@@ -17,3 +17,7 @@ export class ThemeColor {
 export class ThemeIcon {
   constructor(public id: string, public color?: ThemeColor) {}
 }
+
+export const Uri = {
+  file: (p: string) => ({ fsPath: p, toString: () => 'file://' + p }),
+};

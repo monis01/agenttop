@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { after, before, mock, test } from 'node:test';
 import type { Session } from '../src/model/types';
-import { ago, duration, rowTime, stamp, stateTime } from '../src/ui/format';
+import { ago, compactNumber, duration, rowTime, stamp, stateTime } from '../src/ui/format';
 
 const NOW = new Date(2026, 10, 12, 15, 0).getTime();
 const MIN = 60_000;
@@ -48,7 +48,7 @@ test('idle rows count from the last activity', () => {
 test('hover card wording per state', () => {
   assert.equal(stateTime(session({ state: 'needsYou', stateSince: NOW - 4 * MIN })).text, 'needs you · 4m');
   assert.equal(stateTime(session({ state: 'working', stateSince: NOW - (HOUR + 5 * MIN) })).text, 'running · 1h 5m');
-  assert.equal(stateTime(session({ state: 'done', stateSince: NOW - 12 * MIN })).text, 'done · 12m ago');
+  assert.equal(stateTime(session({ state: 'done', stateSince: NOW - 12 * MIN })).text, 'ready · 12m ago');
   assert.equal(stateTime(session({ state: 'idle', updatedAt: new Date(2026, 10, 11, 9, 0).getTime() })).text, 'idle · yesterday');
 });
 
@@ -59,4 +59,13 @@ test('without a state start time, the last update is used', () => {
 test('prompt stamps: time only today, date and time before today', () => {
   assert.match(stamp(NOW - HOUR), /^2:00\s?PM$/);
   assert.match(stamp(new Date(2026, 10, 6, 14, 55).getTime()), /^Nov 6, 2:55\s?PM$/);
+});
+
+test('token counts are shortened', () => {
+  assert.equal(compactNumber(0), '0');
+  assert.equal(compactNumber(950), '950');
+  assert.equal(compactNumber(1000), '1k');
+  assert.equal(compactNumber(18539), '18.5k');
+  assert.equal(compactNumber(250_400), '250k');
+  assert.equal(compactNumber(3_640_455), '3.6M');
 });

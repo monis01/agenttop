@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { LiveSession } from '../src/claude/liveSessions';
-import { applyIdle, decideState, needsYouLongestFirst, sortSessions } from '../src/model/stateRules';
+import { applyIdle, belongsToThisWindow, decideState, needsYouLongestFirst, sortSessions } from '../src/model/stateRules';
 import type { Session } from '../src/model/types';
 
 const live = (extra: Partial<LiveSession> = {}): LiveSession => ({ pid: 1, sessionId: 's', ...extra });
@@ -101,4 +101,23 @@ test('needs-you list: only waiting sessions, longest waiting first', () => {
     session({ sessionId: 'oldest', state: 'needsYou', stateSince: 100 }),
   ];
   assert.deepEqual(needsYouLongestFirst(list).map((s) => s.sessionId), ['oldest', 'recent']);
+});
+
+// ---------- this window only ----------
+
+test('editor-panel chats: shown only if this window started them', () => {
+  const panel = { entrypoint: 'claude-vscode' };
+  assert.equal(belongsToThisWindow(panel, true, false), true, 'started here, even in another folder');
+  assert.equal(belongsToThisWindow(panel, false, true), false, 'another window, even in the same folder');
+});
+
+test('editor-panel chats: folder is used while the process check is running', () => {
+  assert.equal(belongsToThisWindow({ entrypoint: 'claude-vscode' }, undefined, true), true);
+  assert.equal(belongsToThisWindow({ entrypoint: 'claude-vscode' }, undefined, false), false);
+});
+
+test('terminal (CLI) chats and unknown ones: by folder', () => {
+  assert.equal(belongsToThisWindow({ entrypoint: 'cli' }, false, true), true);
+  assert.equal(belongsToThisWindow({ entrypoint: 'cli' }, true, false), false);
+  assert.equal(belongsToThisWindow({}, undefined, true), true);
 });

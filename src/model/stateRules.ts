@@ -47,3 +47,19 @@ export function needsYouLongestFirst(sessions: Session[]): Session[] {
     .filter((s) => s.state === 'needsYou')
     .sort((a, b) => (a.stateSince ?? a.updatedAt) - (b.stateSince ?? b.updatedAt));
 }
+
+// Does this session belong in "this window" view?
+//  - Chats from Claude's editor panel ("claude-vscode"): only if this window
+//    started them (checked via the process tree). While that check is still
+//    running, fall back to the folder.
+//  - Chats from a terminal (the Claude CLI): by folder, since terminals are
+//    not started by the extension host.
+export function belongsToThisWindow(
+  s: Pick<Session, 'entrypoint'>,
+  startedHere: boolean | undefined,
+  inOpenFolder: boolean,
+): boolean {
+  const fromEditorPanel = typeof s.entrypoint === 'string' && s.entrypoint.startsWith('claude-vscode');
+  if (fromEditorPanel && startedHere !== undefined) return startedHere;
+  return inOpenFolder;
+}

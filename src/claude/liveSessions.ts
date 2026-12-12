@@ -19,6 +19,7 @@ export interface LiveSession {
   busy?: boolean; // Claude's own "busy"/"idle" flag; undefined if unknown
   statusAt?: number; // when that flag last changed
   updatedAt?: number;
+  entrypoint?: string; // how the chat was started, e.g. "claude-vscode" (editor panel) or "cli"
 }
 
 export function readLiveSessions(claudeDir: string): LiveSession[] | null {
@@ -46,6 +47,7 @@ export function readLiveSessions(claudeDir: string): LiveSession[] | null {
         busy: d.status === 'busy' ? true : d.status === 'idle' ? false : undefined,
         statusAt: typeof d.statusUpdatedAt === 'number' ? d.statusUpdatedAt : undefined,
         updatedAt: typeof d.updatedAt === 'number' ? d.updatedAt : undefined,
+        entrypoint: typeof d.entrypoint === 'string' ? d.entrypoint : undefined,
       });
     } catch {
       // half-written or unexpected file: skip

@@ -1,10 +1,9 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { readPromptImages } from '../claude/transcripts';
 import { SessionStore } from '../model/sessionStore';
 import { Prompt, Session, STATE_LABEL } from '../model/types';
-import { fullDate, rowTime, stamp, stateTime } from './format';
-import { imagesToLoad, thumbnailGrid } from './thumbnails';
+import { compactNumber, fullDate, rowTime, stamp, stateTime } from './format';
+import { previewMarkdown } from './previews';
 import { hexDot, sessionName, stateIcon, STATE_ICON } from './theme';
 
 // The "Claude Sessions" section in the Explorer, built like VS Code's own
@@ -17,6 +16,8 @@ export type Node = SessionNode | PromptNode;
 
 export const OPEN_COMMAND = 'agenttop.openSession';
 export const COPY_ID_COMMAND = 'agenttop.copySessionId';
+export const COPY_PROMPT_COMMAND = 'agenttop.copyPrompt';
+export const HIDE_COMMAND = 'agenttop.hideSession';
 const TICK_MS = 15_000; // how often we check whether "waiting 4m" needs to say "5m"
 
 // Redrawing a row closes any hover card that's open on it. So we redraw as
@@ -49,6 +50,16 @@ export class SessionTreeProvider implements vscode.TreeDataProvider<Node>, vscod
         .reverse();
     }
     return [];
+  }
+
+  // Lets VS Code find a row's parent (needed to reveal/expand rows from code).
+  getParent(node: Node): Node | undefined {
+    return node.kind === 'prompt' ? this.nodes.get(node.session.sessionId) : undefined;
+  }
+
+  // The row object for a session, if it is in the list.
+  nodeFor(sessionId: string): Node | undefined {
+    return this.nodes.get(sessionId);
   }
 
   getTreeItem(node: Node): vscode.TreeItem {
@@ -151,7 +162,10 @@ function promptItem(node: PromptNode): vscode.TreeItem {
 function card(): vscode.MarkdownString {
   const md = new vscode.MarkdownString('', true); // true = allow $(icon) syntax
   md.supportHtml = true; // only for colored dots; VS Code strips anything unsafe
-  md.isTrusted = { enabledCommands: [OPEN_COMMAND, COPY_ID_COMMAND] }; // the only links the card may run
+  // The only commands the card's links may run. Having links also matters for
+  // another reason: VS Code keeps a hover card open while you move the mouse
+  // into it only when the card has links, so you can scroll, select and click.
+  md.isTrusted = { enabledCommands: [OPEN_COMMAND, COPY_ID_COMMAND, COPY_PROMPT_COMMAND, HIDE_COMMAND] };
   return md;
 }
 
@@ -186,6 +200,7 @@ function sessionCard(s: Session): vscode.MarkdownString {
 
   const args = encodeURIComponent(JSON.stringify([s.sessionId]));
   md.appendMarkdown(`[$(link-external) Open chat](command:${OPEN_COMMAND}?${args})`);
+  md.appendMarkdown(` · [$(eye-closed) Hide](command:${HIDE_COMMAND}?${args} "Hide from this list (the chat stays open). It comes back when it needs you or gets a new prompt.")`);
   return md;
 }
 
@@ -199,19 +214,26 @@ function promptCard(node: PromptNode): vscode.MarkdownString {
   md.appendMarkdown('\n\n---\n\n');
   if (p.text) md.appendText(p.text);
 
-  // Attachments: a thumbnail grid in its own section, read from Claude's
-  // chat log (where Claude keeps your images).
+  // Attachments: previews of the images you sent with this prompt.
   if (p.images) {
     const plural = p.images > 1 ? 's' : '';
     md.appendMarkdown(`\n\n---\n\n$(file-media) **Attachments** · ${p.images} image${plural}\n\n`);
-    const grid = thumbnailGrid(readPromptImages(p, imagesToLoad(p.images)), p.images);
-    if (grid) md.appendMarkdown(`<img src="${grid.src}" width="${grid.width}" height="${grid.height}"/>\n\n`);
-    else md.appendMarkdown('_Preview not available_\n\n');
+    md.appendMarkdown(previewMarkdown(p) || '_Preview not available_');
   }
 
-
   md.appendMarkdown('\n\n---\n\n');
-  md.appendMarkdown(`Prompt ${index + 1} of ${total}`);
+  // Tokens used by Claude's replies to this prompt: what it wrote, and how
+  // much of the chat it re-read along the way (mostly from cache).
+  if (p.tokens && (p.tokens.output || p.tokens.context)) {
+    md.appendMarkdown(
+      `$(symbol-numeric) Claude wrote ${compactNumber(p.tokens.output)} tokens · re-read ${compactNumber(p.tokens.context)} of the chat (mostly cached)  \n`,
+    );
+  }
+  const args = encodeURIComponent(JSON.stringify([s.sessionId, index]));
+  const chat = encodeURIComponent(JSON.stringify([s.sessionId]));
+  md.appendMarkdown(`[$(copy) Copy prompt](command:${COPY_PROMPT_COMMAND}?${args}) · `);
+  md.appendMarkdown(`[$(link-external) Open chat](command:${OPEN_COMMAND}?${chat}) · `);
+  md.appendMarkdown(`Prompt ${index + 1}/${total}`);
   return md;
 }
 

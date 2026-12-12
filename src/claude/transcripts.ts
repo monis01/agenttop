@@ -22,6 +22,7 @@ interface Parsed {
   prompts: Prompt[];
   aiTitle?: string;
   customTitle?: string;
+  counted?: Set<string>; // reply ids already counted for the latest prompt
 }
 
 interface CacheEntry {
@@ -86,9 +87,14 @@ export function forgetTranscriptsExcept(keep: Set<string>): void {
   for (const file of cache.keys()) if (!keep.has(file)) cache.delete(file);
 }
 
-// Loads a prompt's images from the log, as data: URIs ready for a hover card.
-// Called only when you hover over that prompt.
-export function readPromptImages(prompt: Prompt, max = 3, maxBytes = 8 * 1024 * 1024): string[] {
+// Loads a prompt's images from the log (base64 data and type). Called only
+// when you hover over that prompt.
+export interface PromptImage {
+  mediaType: string; // e.g. "image/png"
+  data: string;      // base64
+}
+
+export function readPromptImages(prompt: Prompt, max = 3, maxBytes = 8 * 1024 * 1024): PromptImage[] {
   const src = prompt.source;
   if (!src || !prompt.images) return [];
   try {
@@ -105,7 +111,7 @@ export function readPromptImages(prompt: Prompt, max = 3, maxBytes = 8 * 1024 * 
       .filter((b) => b?.type === 'image' && b.source?.type === 'base64' && typeof b.source.data === 'string')
       .filter((b) => /^image\/(png|jpeg|gif|webp)$/.test(b.source.media_type) && b.source.data.length <= maxBytes)
       .slice(0, max)
-      .map((b) => `data:${b.source.media_type};base64,${b.source.data}`);
+      .map((b) => ({ mediaType: b.source.media_type, data: b.source.data }));
   } catch {
     return []; // log changed or unreadable: just show no preview
   }
@@ -125,6 +131,22 @@ export function parseLine(p: Parsed, line: string, source?: Prompt['source']): v
   if (d.type === 'ai-title' && typeof d.aiTitle === 'string') p.aiTitle = d.aiTitle;
   if (d.type === 'custom-title' && typeof d.customTitle === 'string') p.customTitle = d.customTitle;
 
+  // Token usage of Claude's replies, added to the prompt they answer.
+  // Claude logs one line per part of a reply (text, tool call, thinking) and
+  // repeats the same usage on each, so every reply id is counted only once.
+  if (d.type === 'assistant' && !d.isSidechain && d.message?.usage && p.prompts.length) {
+    const id = typeof d.message.id === 'string' ? d.message.id : undefined;
+    if (id && p.counted?.has(id)) return;
+    if (id) (p.counted ??= new Set()).add(id);
+    const u = d.message.usage;
+    const n = (v: unknown) => (typeof v === 'number' && v > 0 ? v : 0);
+    const last = p.prompts[p.prompts.length - 1];
+    last.tokens ??= { output: 0, context: 0 };
+    last.tokens.output += n(u.output_tokens);
+    last.tokens.context += n(u.input_tokens) + n(u.cache_read_input_tokens) + n(u.cache_creation_input_tokens);
+    return;
+  }
+
   if (d.type !== 'user' || d.isSidechain || d.isMeta) return;
   // Only messages you typed. Claude also logs its own notices (e.g. a
   // background task reporting progress) as "user" lines.
@@ -143,6 +165,7 @@ export function parseLine(p: Parsed, line: string, source?: Prompt['source']): v
     prompt.source = source;
   }
   p.prompts.push(prompt);
+  p.counted = new Set(); // a new prompt starts a new count
 }
 
 // A block that is entirely one tag, e.g. "<browser_instruction>…</browser_instruction>":

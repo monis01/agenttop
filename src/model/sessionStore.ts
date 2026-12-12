@@ -3,8 +3,10 @@ import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { LiveSession, readLiveSessions } from '../claude/liveSessions';
+import { startedByThisWindow } from '../claude/processParents';
 import { forgetTranscriptsExcept, readTranscript, transcriptPath } from '../claude/transcripts';
-import { applyIdle, decideState, sortSessions } from './stateRules';
+import { HiddenSessions } from './hidden';
+import { applyIdle, belongsToThisWindow, decideState, sortSessions } from './stateRules';
 import { Session, SessionState, STATE_ORDER } from './types';
 
 // Claude Code's folder (normally ~/.claude; CLAUDE_CONFIG_DIR can move it).
@@ -28,9 +30,12 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 //  1. Claude's own list of open chats (~/.claude/sessions): which sessions
 //     exist right now, their tab titles and start times.
 //  2. Our hook files (~/.claude/agenttop/sessions): state, prompts, times.
+// Then it keeps only this window's sessions (unless set to "all") and leaves
+// out the ones you've hidden.
 // Polling is boring but works the same on every OS.
 export class SessionStore implements vscode.Disposable {
   private sessions: Session[] = [];
+  private hiddenSessions: Session[] = [];
   private lastSnapshot = '';
   private timer: NodeJS.Timeout;
   private readonly changed = new vscode.EventEmitter<void>();
@@ -38,7 +43,10 @@ export class SessionStore implements vscode.Disposable {
 
   private readonly listeners: vscode.Disposable[];
 
-  constructor(private readonly dir = sessionsDir()) {
+  constructor(
+    private readonly hidden?: HiddenSessions,
+    private readonly dir = sessionsDir(),
+  ) {
     this.refresh();
     this.timer = setInterval(() => this.refresh(), POLL_MS);
     // Re-filter straight away when settings or the open folders change.
@@ -48,30 +56,43 @@ export class SessionStore implements vscode.Disposable {
     ];
   }
 
+  // The sessions to show: this window's (or all, per the setting), minus hidden ones.
   getSessions(): Session[] {
     return this.sessions;
+  }
+
+  // Sessions you've hidden that would otherwise be shown.
+  getHiddenSessions(): Session[] {
+    return this.hiddenSessions;
   }
 
   // force = tell the UI to redraw even if the files didn't change.
   refresh(force = false): void {
     const config = vscode.workspace.getConfiguration('agenttop');
     const idleMs = config.get<number>('idleAfterMinutes', 30) * 60_000;
-    const onlyThisFolder = config.get<string>('show', 'all') === 'thisFolder';
+    // "thisWindow" is the default; older settings said "thisFolder".
+    const onlyThisWindow = config.get<string>('show', 'thisWindow') !== 'all' && !FAKE_DIR;
     const now = Date.now();
     if (force) this.lastSnapshot = '';
 
     const hooked = readStatusFiles(this.dir);
     const live = FAKE_DIR ? null : readLiveSessions(claudeDir());
-    const sessions = (live ? this.combine(hooked, live) : hooked)
-      .filter((s) => !onlyThisFolder || isInOpenFolder(s.cwd))
-      .map((s) => applyIdle(s, now, idleMs));
-    const sorted = sortSessions(sessions); // rules in stateRules.ts
+    const all = (live ? this.combine(hooked, live) : hooked).map((s) => applyIdle(s, now, idleMs));
+
+    // Hidden sessions are worked out over ALL sessions (so hiding in one
+    // window isn't forgotten by another), then both lists get the window filter.
+    const { visible, hidden } = this.hidden ? this.hidden.split(all) : { visible: all, hidden: [] };
+    const inWindow = (s: Session) =>
+      !onlyThisWindow || belongsToThisWindow(s, s.pid ? startedByThisWindow(s.pid) : undefined, isInOpenFolder(s.cwd));
+    const shown = sortSessions(visible.filter(inWindow)); // rules in stateRules.ts
+    const hiddenHere = hidden.filter(inWindow);
 
     // Only redraw the UI when something actually changed.
-    const snapshot = JSON.stringify(sorted);
+    const snapshot = JSON.stringify([shown, hiddenHere.map((s) => s.sessionId)]);
     if (snapshot !== this.lastSnapshot) {
       this.lastSnapshot = snapshot;
-      this.sessions = sorted;
+      this.sessions = shown;
+      this.hiddenSessions = hiddenHere;
       this.changed.fire();
     }
   }
@@ -125,6 +146,8 @@ export class SessionStore implements vscode.Disposable {
         updatedAt: Math.max(h?.updatedAt ?? 0, l.updatedAt ?? 0, prompts.at(-1)?.at ?? 0, start),
         transcriptPath: log,
         waitingFor: state === 'needsYou' ? h?.waitingFor : undefined,
+        pid: l.pid,
+        entrypoint: l.entrypoint,
       };
     });
 

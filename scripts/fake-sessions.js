@@ -15,29 +15,34 @@ const sessions = [
   {
     sessionId: 'aaaa1111-fake', state: 'needsYou', cwd: '/projects/webapp',
     title: 'Fix login redirect bug', stateSince: now - 4 * MIN,
+    waitingFor: 'Permission to run: npm test -- auth',
     prompts: [
-      { text: 'why does /login loop after I sign in? It keeps redirecting back to /login even though the cookie is set and the session looks valid in the network tab.', at: now - 35 * MIN },
-      { text: 'ok try the cookie fix', at: now - 20 * MIN },
-      { text: 'run the tests again', at: now - 5 * MIN },
+      { text: 'why does /login loop after I sign in? It keeps redirecting back to /login even though the cookie is set and the session looks valid in the network tab.', at: now - 35 * MIN, tokens: { output: 4200, context: 610000 } },
+      { text: 'ok try the cookie fix', at: now - 20 * MIN, tokens: { output: 2100, context: 380000 } },
+      { text: 'run the tests again', at: now - 5 * MIN, tokens: { output: 350, context: 95000 } },
     ],
   },
   {
     sessionId: 'bbbb2222-fake', state: 'working', cwd: '/projects/webapp',
     title: 'Add CSV export', stateSince: now - 2 * MIN,
-    prompts: [{ text: 'add a CSV export button to the reports page', at: now - 2 * MIN }],
+    prompts: [{ text: 'add a CSV export button to the reports page', at: now - 2 * MIN, tokens: { output: 1800, context: 240000 } }],
   },
   {
     sessionId: 'cccc3333-fake', state: 'done', cwd: path.join(__dirname, '..'), // this repo, so the folder filter shows it
     title: 'Refactor sessionStore', stateSince: now - 12 * MIN,
     prompts: [
-      { text: 'split the store into smaller functions', at: now - 40 * MIN },
-      { text: 'add comments', at: now - 15 * MIN },
+      { text: 'split the store into smaller functions', at: now - 40 * MIN, tokens: { output: 9600, context: 1450000 } },
+      { text: 'add comments', at: now - 15 * MIN, tokens: { output: 3100, context: 520000 } },
     ],
   },
   {
     sessionId: 'dddd4444-fake', state: 'done', cwd: '/projects/notes', stateSince: now - 26 * HOUR,
     title: 'Old README chat', updatedAt: now - 26 * HOUR, // old -> shows Idle, "yesterday"
-    prompts: [{ text: 'tidy up the README', at: now - 27 * HOUR }],
+    prompts: [{ text: 'tidy up the README', at: now - 27 * HOUR, tokens: { output: 1200, context: 88000 } }],
+  },
+  {
+    sessionId: 'eeee5555-fake', state: 'idle', cwd: '/projects/webapp', stateSince: now - 1 * MIN,
+    prompts: [], // a just-opened chat with nothing sent yet: shows as "New chat"
   },
 ];
 
@@ -47,7 +52,8 @@ function write(s) {
     agent: 'claude',
     updatedAt: Date.now(),
     ...s,
-    lastPrompt: s.prompts.at(-1).text,
+    waitingFor: s.state === 'needsYou' ? s.waitingFor : undefined, // a reason only while waiting
+    lastPrompt: s.prompts.at(-1)?.text,
   };
   const file = path.join(dir, `${s.sessionId}.json`);
   fs.writeFileSync(file + '.tmp', JSON.stringify(data, null, 2));

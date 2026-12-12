@@ -36,9 +36,20 @@ test('reads a running chat with its title and busy status', () => {
     status: 'busy',
     statusUpdatedAt: 2000,
     updatedAt: 3000,
+    entrypoint: 'claude-vscode',
   });
   assert.deepEqual(readLiveSessions(dir), [
-    { pid: process.pid, sessionId: 'abc', cwd: '/proj', startedAt: 1000, name: 'Fix login bug', busy: true, statusAt: 2000, updatedAt: 3000 },
+    {
+      pid: process.pid,
+      sessionId: 'abc',
+      cwd: '/proj',
+      startedAt: 1000,
+      name: 'Fix login bug',
+      busy: true,
+      statusAt: 2000,
+      updatedAt: 3000,
+      entrypoint: 'claude-vscode',
+    },
   ]);
 });
 

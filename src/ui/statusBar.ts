@@ -17,7 +17,7 @@ const OPEN_VIEW = 'agenttop.sessions.focus'; // VS Code creates "<viewId>.focus"
 const SHORT: Record<SessionState, string> = {
   needsYou: 'need you',
   working: 'running',
-  done: 'done',
+  done: 'ready',
   idle: 'idle',
 };
 

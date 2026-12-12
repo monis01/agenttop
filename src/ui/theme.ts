@@ -10,7 +10,7 @@ export const STATE_COLOR: Record<SessionState, string> = {
   needsYou: 'charts.blue',
   working: 'charts.yellow',
   done: 'charts.green',
-  idle: 'disabledForeground',
+  idle: 'descriptionForeground', // muted, but not the "disabled" grey
 };
 
 // Hover cards can't use theme colors, so they use these fixed colors,
@@ -23,11 +23,16 @@ export const STATE_HEX: Record<SessionState, string> = {
 };
 
 // A different SHAPE per state, not just a color, so it works for colorblind
-// users too. "~spin" makes a codicon rotate: the native way to show "busy".
+// users too. "~spin" makes a codicon rotate: the native way to show "busy",
+// so a long-running task clearly looks alive. (VS Code starts each spinner
+// when its row is drawn, so several spinners may turn out of step; we accept
+// that for the clearer signal.) "Ready" (internally: done) is a green dot,
+// like a traffic light's "go": Claude has replied and it's your turn. Not a
+// check mark, which would wrongly suggest the task succeeded.
 export const STATE_ICON: Record<SessionState, string> = {
   needsYou: 'bell',
   working: 'loading~spin',
-  done: 'check',
+  done: 'circle-filled',
   idle: 'circle-outline',
 };
 

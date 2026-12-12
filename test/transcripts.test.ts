@@ -92,7 +92,42 @@ test("loads a prompt's images on demand", () => {
   fs.writeFileSync(file, human('hi') + '\n' + human([{ type: 'text', text: 'pics' }, img('AAA'), img('BBB')]) + '\n');
   const prompt = readTranscript(file)!.prompts[1];
   assert.equal(prompt.images, 2);
-  assert.deepEqual(readPromptImages(prompt), ['data:image/png;base64,AAA', 'data:image/png;base64,BBB']);
-  assert.deepEqual(readPromptImages(prompt, 1), ['data:image/png;base64,AAA']);
+  assert.deepEqual(readPromptImages(prompt), [
+    { mediaType: 'image/png', data: 'AAA' },
+    { mediaType: 'image/png', data: 'BBB' },
+  ]);
+  assert.deepEqual(readPromptImages(prompt, 1), [{ mediaType: 'image/png', data: 'AAA' }]);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+// ---------- tokens ----------
+
+const reply = (id: string, usage: object, extra: object = {}) =>
+  JSON.stringify({ type: 'assistant', message: { id, role: 'assistant', usage }, ...extra });
+
+test('tokens: each reply is counted once, even when logged several times', () => {
+  const u = { input_tokens: 10, cache_read_input_tokens: 1000, cache_creation_input_tokens: 50, output_tokens: 200 };
+  const p = parse(human('first'), reply('r1', u), reply('r1', u), reply('r1', u), reply('r2', { ...u, output_tokens: 300 }));
+  assert.deepEqual(p.prompts[0].tokens, { output: 500, context: 2 * 1060 });
+});
+
+test('tokens: replies are added to the prompt they answer', () => {
+  const p = parse(
+    human('one'),
+    reply('a', { output_tokens: 5, input_tokens: 1 }),
+    human('two'),
+    reply('b', { output_tokens: 7, input_tokens: 2 }),
+  );
+  assert.deepEqual(p.prompts[0].tokens, { output: 5, context: 1 });
+  assert.deepEqual(p.prompts[1].tokens, { output: 7, context: 2 });
+});
+
+test('tokens: sub-agent replies and replies before any prompt are ignored', () => {
+  const p = parse(reply('x', { output_tokens: 99 }), human('hi'), reply('y', { output_tokens: 3 }, { isSidechain: true }));
+  assert.equal(p.prompts[0].tokens, undefined);
+});
+
+test('tokens: odd values are treated as zero', () => {
+  const p = parse(human('hi'), reply('z', { output_tokens: 'lots', input_tokens: -5, cache_read_input_tokens: 4 }));
+  assert.deepEqual(p.prompts[0].tokens, { output: 0, context: 4 });
 });
