@@ -2,7 +2,8 @@
 
 **Like `top`, for your AI agent sessions.** Currently supports Claude Code.
 
-> **Preview.** Early version: feedback and bug reports are very welcome. Want to help test? Follow the 15-minute **[tester guide](TESTING.md)**.
+> **Preview.** Early version: feedback and bug reports are very welcome.
+> **New here? [Install in 5 steps](INSTALL.md).** Want to help test? Follow the 15-minute **[tester guide](TESTING.md)**.
 
 agenttop shows all your Claude Code chat sessions in one place: which are running, ready for your next message, or waiting for you, and what you asked in each, right inside VS Code, Cursor, and other VS Code–based editors. Jump to any chat in one click. Open source, fully local, and unofficial: not affiliated with Anthropic.
 
