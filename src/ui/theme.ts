@@ -10,7 +10,7 @@ export const STATE_COLOR: Record<SessionState, string> = {
   needsYou: 'charts.blue',
   working: 'charts.yellow',
   done: 'charts.green',
-  idle: 'disabledForeground',
+  idle: 'descriptionForeground', // muted, but not the "disabled" grey
 };
 
 // Hover cards can't use theme colors, so they use these fixed colors,
@@ -23,10 +23,12 @@ export const STATE_HEX: Record<SessionState, string> = {
 };
 
 // A different SHAPE per state, not just a color, so it works for colorblind
-// users too. "~spin" makes a codicon rotate: the native way to show "busy".
+// users too. Running is a still dot, not a spinner: VS Code starts each
+// spinner when its row is drawn, so several spinners turn out of step and
+// restart on every update, which is distracting.
 export const STATE_ICON: Record<SessionState, string> = {
   needsYou: 'bell',
-  working: 'loading~spin',
+  working: 'circle-filled',
   done: 'check',
   idle: 'circle-outline',
 };

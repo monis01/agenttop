@@ -10,6 +10,9 @@ export interface Prompt {
   text: string;
   at?: number;            // when you sent it
   images?: number;        // how many images you attached
+  // Tokens used by Claude's replies to this prompt (each reply counted once):
+  // output = what Claude wrote; context = input it read (mostly from cache).
+  tokens?: { output: number; context: number };
   // Where this prompt's line sits in Claude's chat log, so its images can be
   // loaded only when you hover (they're too big to keep in memory).
   source?: { file: string; offset: number; length: number };
@@ -27,7 +30,9 @@ export interface Session {
   stateSince?: number;    // when the current state began ("needs you · 4m")
   updatedAt: number;      // last activity of any kind
   transcriptPath?: string; // Claude's full chat log for this session
-  waitingFor?: string;    // why it needs you, e.g. "Permission to run: npm test"
+  waitingFor?: string;
+  pid?: number;           // Claude's process for this chat (from Claude's open-chat list)
+  entrypoint?: string;    // how it was started, e.g. "claude-vscode" or "cli"    // why it needs you, e.g. "Permission to run: npm test"
 }
 
 // Display order: things that need you float to the top.

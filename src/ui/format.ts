@@ -82,3 +82,10 @@ function shortDate(t: number): string {
   const sameYear = d.getFullYear() === new Date().getFullYear();
   return d.toLocaleDateString(locale(), sameYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
 }
+
+// 950 → "950", 18539 → "18.5k", 3640455 → "3.6M"
+export function compactNumber(n: number): string {
+  if (n < 1000) return String(n);
+  const [value, unit] = n < 1_000_000 ? [n / 1000, 'k'] : [n / 1_000_000, 'M'];
+  return `${value >= 100 ? Math.round(value) : value.toFixed(1).replace(/\.0$/, '')}${unit}`;
+}
