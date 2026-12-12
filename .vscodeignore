@@ -13,3 +13,6 @@ out-test/**
 .gitignore
 media/screenshots/**
 TESTING.md
+INSTALL.md
+release/**
+*.vsix

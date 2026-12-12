@@ -12,9 +12,7 @@ Everything stays on your computer: agenttop makes no network requests and collec
 
 ## 1. Install
 
-1. Download `agenttop-0.1.0.vsix` from the [latest release](https://github.com/monis01/agenttop/releases) (or the file you were sent).
-2. In your editor: **Extensions** view → **⋯** (top right of the panel) → **Install from VSIX…** → pick the file.
-3. Open the **Explorer** (top icon in the left bar). You should see a **Claude Sessions** section.
+Follow steps 1–3 of **[Install in 5 steps](INSTALL.md)**: get `agenttop-0.1.0.vsix`, install it from the Extensions view, and open your project folder. You should then see a **Claude Sessions** section in the Explorer.
 
 ## 2. Set up
 
