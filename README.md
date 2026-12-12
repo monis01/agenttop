@@ -26,8 +26,8 @@ agenttop answers all four from a single list in your editor's sidebar, like the 
 | Icon | State | Meaning |
 |---|---|---|
 | 🔔 blue | **Needs you** | Claude is waiting for a permission or an answer |
-| ● gold | **Running** | Claude is working |
-| ✓ green | **Done** | Finished; waiting for your next prompt |
+| spinner, gold | **Running** | Claude is working |
+| ✅ green circle | **Done** | Finished; waiting for your next prompt |
 | ○ grey | **Idle** | Nothing happening for a while |
 
 - **Why it's waiting.** Hover a session to see, for example, "Permission to run: npm test" or "Claude asked: Which database?".
@@ -97,7 +97,7 @@ A quick way to see every feature working:
 
 1. Open two Claude Code chats.
 2. In the first, ask something that needs approval, for example: *"Create a file called test.txt"*. The row turns **🔔 blue** and the hover shows *"Permission to edit: test.txt"*.
-3. In the second, ask a longer task, for example: *"Explain this project's structure"*. The row shows the **gold dot** (Running).
+3. In the second, ask a longer task, for example: *"Explain this project's structure"*. The row shows the **gold spinner** (Running).
 4. Press <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd>. You land on the first chat. Approve the request: the row goes back to Running, then **✓ Done**.
 5. Expand either chat to see your prompts. Paste an image into a chat, then hover that prompt to see the preview.
 6. Close a chat tab. Its row disappears within a second.

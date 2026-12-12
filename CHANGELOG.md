@@ -9,7 +9,7 @@ Fixes and additions from testing ([#1](https://github.com/monis01/agenttop/issue
 - Show only this window's chats by default (setting `agenttop.show`: `thisWindow` or `all`).
 - Image previews no longer break into raw `<img…` text, and keep their shape.
 - Prompt hover card: Copy prompt and Open chat links; the card stays open when you move into it; shows tokens used in plain words; "Prompt 2/2".
-- Hide button on each row; Running shows a still gold dot instead of out-of-step spinners; Idle rows no longer look disabled.
+- Hide button on each row; Done uses a bolder filled check icon; Idle rows no longer look disabled.
 - Hide a session from the list; it returns when it needs you or gets a new prompt. "Show Hidden Sessions" brings hidden ones back.
 
 - Claude Sessions list in the Explorer: Needs you, Running, Done and Idle, with time in the current state.

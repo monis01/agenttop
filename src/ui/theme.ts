@@ -23,13 +23,15 @@ export const STATE_HEX: Record<SessionState, string> = {
 };
 
 // A different SHAPE per state, not just a color, so it works for colorblind
-// users too. Running is a still dot, not a spinner: VS Code starts each
-// spinner when its row is drawn, so several spinners turn out of step and
-// restart on every update, which is distracting.
+// users too. "~spin" makes a codicon rotate: the native way to show "busy",
+// so a long-running task clearly looks alive. (VS Code starts each spinner
+// when its row is drawn, so several spinners may turn out of step; we accept
+// that for the clearer signal.) Done is a filled circle with a check, which
+// is bolder than the thin plain check.
 export const STATE_ICON: Record<SessionState, string> = {
   needsYou: 'bell',
-  working: 'circle-filled',
-  done: 'check',
+  working: 'loading~spin',
+  done: 'pass-filled',
   idle: 'circle-outline',
 };
 

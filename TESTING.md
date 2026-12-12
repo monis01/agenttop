@@ -29,10 +29,10 @@ Open **new** Claude Code chats for these (chats opened before setup may need a r
 **Status**
 
 - [ ] Open a new chat → a row appears, named **New chat**
-- [ ] Send a prompt → the row shows a **gold dot** (Running) and a time counting up
+- [ ] Send a prompt → the row shows a **gold spinner** (Running) and a time counting up
 - [ ] Ask *"create a file called test.txt"* → the row turns **🔔 blue** (Needs you), the status bar shows a blue bell, and the section header shows a number
 - [ ] Hover the blue row → it says **why** it's waiting, e.g. *Permission to edit: test.txt*
-- [ ] Approve → back to Running, then **✓ green** (Done)
+- [ ] Approve → back to Running, then a **green circle with a check** (Done)
 - [ ] Close the chat tab → its row disappears within a second
 
 **Jumping between chats**
