@@ -67,7 +67,7 @@ export function stateTime(s: Session): { text: string; since: number; hint: stri
     case 'working':
       return { text: `running · ${duration(now - since)}`, since, hint: 'Running since' };
     case 'done':
-      return { text: `done · ${ago(since)}`, since, hint: 'Finished' };
+      return { text: `ready · ${ago(since)}`, since, hint: 'Ready since' };
     default:
       return { text: `idle · ${ago(s.updatedAt)}`, since: s.updatedAt, hint: 'Last active' };
   }

@@ -4,7 +4,7 @@
 
 > **Preview.** Early version: feedback and bug reports are very welcome. Want to help test? Follow the 15-minute **[tester guide](TESTING.md)**.
 
-agenttop shows all your Claude Code chat sessions in one place: which are running, done, or waiting for you, and what you asked in each, right inside VS Code, Cursor, and other VS Code–based editors. Jump to any chat in one click. Open source, fully local, and unofficial: not affiliated with Anthropic.
+agenttop shows all your Claude Code chat sessions in one place: which are running, ready for your next message, or waiting for you, and what you asked in each, right inside VS Code, Cursor, and other VS Code–based editors. Jump to any chat in one click. Open source, fully local, and unofficial: not affiliated with Anthropic.
 
 ![agenttop: a session needs you, the status bar turns blue, then everything finishes](media/screenshots/demo.gif)
 
@@ -27,7 +27,7 @@ agenttop answers all four from a single list in your editor's sidebar, like the 
 |---|---|---|
 | 🔔 blue | **Needs you** | Claude is waiting for a permission or an answer |
 | spinner, gold | **Running** | Claude is working |
-| ✅ green circle | **Done** | Finished; waiting for your next prompt |
+| ● green | **Ready** | Claude has replied; your turn to send the next message |
 | ○ grey | **Idle** | Nothing happening for a while |
 
 - **Why it's waiting.** Hover a session to see, for example, "Permission to run: npm test" or "Claude asked: Which database?".
@@ -39,7 +39,7 @@ agenttop answers all four from a single list in your editor's sidebar, like the 
 - **Status bar.** A quiet session count that turns blue with a bell when something needs you. Hover it for a summary.
 - **Session ID.** Hover the ⓘ next to a session's title to see its Claude session ID; click to copy it (handy for `claude --resume <id>`).
 
-![The Claude Sessions list: needs you, running, done, idle and a new chat](media/screenshots/list.png)
+![The Claude Sessions list: needs you, running, ready, idle and a new chat](media/screenshots/list.png)
 
 ![Click a session to see what you asked, newest first](media/screenshots/prompts.png)
 
@@ -68,7 +68,7 @@ agenttop answers all four from a single list in your editor's sidebar, like the 
 ### 1. First-time setup (about 1 minute)
 
 1. **Install agenttop** (see above).
-2. **Open the list:** in the Explorer (top icon in the left bar), find the **Claude Sessions** section. Your open Claude Code chats are already there, showing **Running** and **Done**.
+2. **Open the list:** in the Explorer (top icon in the left bar), find the **Claude Sessions** section. Your open Claude Code chats are already there, showing **Running** and **Ready**.
 3. **Turn on "Needs you":** click **Set Up Session Tracking** in the list's **⋯** menu (or run **agenttop: Set Up Session Tracking** from the Command Palette). agenttop explains what it will change and asks first. If you agree, it:
    - backs up `~/.claude/settings.json`,
    - adds a few Claude Code hooks, keeping all your existing settings and hooks,
@@ -98,7 +98,7 @@ A quick way to see every feature working:
 1. Open two Claude Code chats.
 2. In the first, ask something that needs approval, for example: *"Create a file called test.txt"*. The row turns **🔔 blue** and the hover shows *"Permission to edit: test.txt"*.
 3. In the second, ask a longer task, for example: *"Explain this project's structure"*. The row shows the **gold spinner** (Running).
-4. Press <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd>. You land on the first chat. Approve the request: the row goes back to Running, then **✓ Done**.
+4. Press <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd>. You land on the first chat. Approve the request: the row goes back to Running, then **● Ready**.
 5. Expand either chat to see your prompts. Paste an image into a chat, then hover that prompt to see the preview.
 6. Close a chat tab. Its row disappears within a second.
 
@@ -120,7 +120,7 @@ Open the Command Palette (<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P
 | Setting | Default | What it does |
 |---|---|---|
 | `agenttop.show` | `thisWindow` | `thisWindow`: chats opened in this editor window, plus terminal chats in its folder. `all`: chats from every window. Also the filter button in the list |
-| `agenttop.idleAfterMinutes` | `30` | A Done session turns grey (Idle) after this many quiet minutes |
+| `agenttop.idleAfterMinutes` | `30` | A Ready session turns grey (Idle) after this many quiet minutes |
 | `agenttop.maxTitleLength` | `24` | Longest title shown before it's shortened, so the time stays visible |
 
 ## Privacy
@@ -236,7 +236,7 @@ Take screenshots with **fake sessions**, so no real prompts end up in them:
 | `needs-you.png` | Hover card of "Fix login redirect bug" showing *Permission to run: npm test -- auth* |
 | `prompts.png` | An expanded session with its prompts, and a prompt's hover card (text, tokens, Copy prompt) |
 | `status-bar.png` | The status bar item and its hover card with the donut |
-| `demo.gif` | Live status changing: running → 🔔 needs you → running → ✓ done, with the status bar following. Made from demo-mode captures; a version with real chats and <kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd> can replace it later |
+| `demo.gif` | Live status changing: running → 🔔 needs you → running → ● ready, with the status bar following. Made from demo-mode captures; a version with real chats and <kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd> can replace it later |
 
 On macOS: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd>, then <kbd>Space</kbd>, then click a window. For the GIF, [Kap](https://getkap.co) is free and exports GIF directly; keep it under about 5 MB.
 

@@ -48,7 +48,7 @@ test('idle rows count from the last activity', () => {
 test('hover card wording per state', () => {
   assert.equal(stateTime(session({ state: 'needsYou', stateSince: NOW - 4 * MIN })).text, 'needs you · 4m');
   assert.equal(stateTime(session({ state: 'working', stateSince: NOW - (HOUR + 5 * MIN) })).text, 'running · 1h 5m');
-  assert.equal(stateTime(session({ state: 'done', stateSince: NOW - 12 * MIN })).text, 'done · 12m ago');
+  assert.equal(stateTime(session({ state: 'done', stateSince: NOW - 12 * MIN })).text, 'ready · 12m ago');
   assert.equal(stateTime(session({ state: 'idle', updatedAt: new Date(2026, 10, 11, 9, 0).getTime() })).text, 'idle · yesterday');
 });
 

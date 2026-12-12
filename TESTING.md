@@ -1,6 +1,6 @@
 # Help test agenttop
 
-Thanks for trying agenttop! It shows all your Claude Code chats in your editor's sidebar: which are running, done, or waiting for you, and what you asked in each. This guide takes about **15 minutes**.
+Thanks for trying agenttop! It shows all your Claude Code chats in your editor's sidebar: which are running, ready for your next message, or waiting for you, and what you asked in each. This guide takes about **15 minutes**.
 
 Everything stays on your computer: agenttop makes no network requests and collects no data. Nothing is sent to us unless you choose to open an issue.
 
@@ -32,7 +32,7 @@ Open **new** Claude Code chats for these (chats opened before setup may need a r
 - [ ] Send a prompt → the row shows a **gold spinner** (Running) and a time counting up
 - [ ] Ask *"create a file called test.txt"* → the row turns **🔔 blue** (Needs you), the status bar shows a blue bell, and the section header shows a number
 - [ ] Hover the blue row → it says **why** it's waiting, e.g. *Permission to edit: test.txt*
-- [ ] Approve → back to Running, then a **green circle with a check** (Done)
+- [ ] Approve → back to Running, then a **green dot** (Ready: your turn)
 - [ ] Close the chat tab → its row disappears within a second
 
 **Jumping between chats**

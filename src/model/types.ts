@@ -41,6 +41,6 @@ export const STATE_ORDER: SessionState[] = ['needsYou', 'working', 'done', 'idle
 export const STATE_LABEL: Record<SessionState, string> = {
   needsYou: 'Needs you',
   working: 'Running',
-  done: 'Done',
+  done: 'Ready',
   idle: 'Idle',
 };
