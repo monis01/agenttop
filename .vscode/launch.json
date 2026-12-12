@@ -27,6 +27,22 @@
         "${workspaceFolder}/dist/**/*.js"
       ],
       "preLaunchTask": "npm: watch"
+    },
+    {
+      "name": "Run agenttop (screenshot demo)",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}"
+      ],
+      "env": {
+        "AGENTTOP_SESSIONS_DIR": "${workspaceFolder}/.dev-sessions",
+        "AGENTTOP_DEMO": "1"
+      },
+      "outFiles": [
+        "${workspaceFolder}/dist/**/*.js"
+      ],
+      "preLaunchTask": "npm: watch"
     }
   ]
 }
